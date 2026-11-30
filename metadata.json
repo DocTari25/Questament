@@ -1,0 +1,6 @@
+{
+  "name": "Questament",
+  "description": "An imaginative, tablet-optimized biblical literacy app for ages 3 and onward featuring age-differentiated Bible stories, gamified learning paths, scripture memory challenges across NRSVUe, ESV, NASB, NIV, and MSG, badge rewards, and progress tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

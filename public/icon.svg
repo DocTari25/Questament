@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="questBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+    <linearGradient id="questGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCD34D" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#questBg)" />
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="#93C5FD" stroke-opacity="0.28" stroke-width="6" />
+  <!-- Open Scripture Book -->
+  <path d="M108 176 C158 158 214 166 256 192 C298 166 354 158 404 176 L404 364 C354 346 298 354 256 380 C214 354 158 346 108 364 Z" fill="#FAF7F0" stroke="#F59E0B" stroke-width="10" stroke-linejoin="round" />
+  <line x1="256" y1="192" x2="256" y2="380" stroke="#D97706" stroke-width="8" stroke-linecap="round" />
+  <line x1="142" y1="224" x2="224" y2="232" stroke="#93C5FD" stroke-width="10" stroke-linecap="round" />
+  <line x1="142" y1="264" x2="224" y2="272" stroke="#93C5FD" stroke-width="10" stroke-linecap="round" />
+  <line x1="142" y1="304" x2="210" y2="310" stroke="#93C5FD" stroke-width="10" stroke-linecap="round" />
+  <line x1="288" y1="232" x2="370" y2="224" stroke="#93C5FD" stroke-width="10" stroke-linecap="round" />
+  <line x1="288" y1="272" x2="370" y2="264" stroke="#93C5FD" stroke-width="10" stroke-linecap="round" />
+  <line x1="302" y1="310" x2="370" y2="304" stroke="#93C5FD" stroke-width="10" stroke-linecap="round" />
+  <!-- Guiding Star Emblem -->
+  <path d="M256 76 L274 122 L322 126 L284 156 L296 202 L256 176 L216 202 L228 156 L190 126 L238 122 Z" fill="url(#questGold)" stroke="#FAF7F0" stroke-width="6" stroke-linejoin="round" />
+</svg>
