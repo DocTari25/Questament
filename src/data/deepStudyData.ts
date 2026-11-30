@@ -20,6 +20,64 @@ export const STUDY_ASSET_PATHS = {
   diagramSanctuary: '/src/assets/images/diagram_sanctuary_architecture_1796073185377.jpg',
 } as const;
 
+export const HERO_ADULT_STUDY_PATH = '/src/assets/images/hero_adult_study_1796074670850.jpg';
+
+export function usesRealisticMedia(ageGroup?: AgeGroupId): boolean {
+  return Boolean(ageGroup && isDeepStudyTier(ageGroup));
+}
+
+export interface AdultStoryMediaConfig {
+  imageUrl?: string;
+  plateKind?: 'creation' | 'daniel';
+  plateEyebrow?: string;
+  plateTitle?: string;
+  plateSummary?: string;
+  plateHighlights?: string[];
+}
+
+export const ADULT_STORY_MEDIA: Record<string, AdultStoryMediaConfig> = {
+  'creation-garden': {
+    plateKind: 'creation',
+    plateEyebrow: 'Genesis 1:1–2:3 · Ancient Near Eastern Context',
+    plateTitle: 'Cosmic Sanctuary & Six-Day Symmetry',
+    plateSummary: 'Two architectural triads form habitable realms (Days 1–3) and fill them (Days 4–6), culminating in Sabbath rest.',
+    plateHighlights: [
+      'Days 1–3 Realms: Light · Waters & Sky · Dry Land',
+      'Days 4–6 Inhabitants: Luminaries · Birds & Fish · Land Life',
+      'Day 7 Culmination: Royal Image-Bearers & Sabbath Rest',
+    ],
+  },
+  'noahs-ark': {
+    imageUrl: '/src/assets/images/map_ancient_near_east_1796073184627.jpg',
+  },
+  'david-shepherd': {
+    imageUrl: '/src/assets/images/adult_david_shepherd_1796074670807.jpg',
+  },
+  'daniel-lions': {
+    plateKind: 'daniel',
+    plateEyebrow: 'Daniel 6:1–23 · Babylon & Medo-Persia (c. 539 BCE)',
+    plateTitle: 'Royal Court Integrity & Daily Prayer',
+    plateSummary: 'Aramaic court narrative structured chiastically around Darius’s decree, prayer toward Jerusalem, and morning deliverance.',
+    plateHighlights: [
+      'Historical Horizon: Transition from Babylon to Medo-Persia',
+      'Core Discipline: Three-times-daily thanksgiving prayer',
+      'Theological Claim: Living God rescues from imperial edicts',
+    ],
+  },
+  'good-shepherd': {
+    imageUrl: '/src/assets/images/adult_good_shepherd_1796074671948.jpg',
+  },
+  'calms-storm': {
+    imageUrl: '/src/assets/images/adult_calms_storm_1796074672849.jpg',
+  },
+  'good-samaritan': {
+    imageUrl: '/src/assets/images/adult_good_samaritan_1796074673674.jpg',
+  },
+  'saved-by-grace': {
+    imageUrl: '/src/assets/images/diagram_sanctuary_architecture_1796073185377.jpg',
+  },
+};
+
 export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
   'creation-garden': {
     storyId: 'creation-garden',

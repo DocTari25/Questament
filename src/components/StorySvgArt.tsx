@@ -9,11 +9,15 @@ import {
   Sparkles,
   Sprout,
 } from 'lucide-react';
-import { BadgeDefinition } from '../types/quest';
+import { ADULT_STORY_MEDIA, usesRealisticMedia } from '../data/deepStudyData';
+import { AgeGroupId, BadgeDefinition } from '../types/quest';
 
 interface StoryArtworkProps {
   imageUrl?: string;
   svgTheme?: 'david' | 'daniel' | 'reformation';
+  storyId?: string;
+  ageGroup?: AgeGroupId;
+  compact?: boolean;
   alt: string;
   className?: string;
 }
@@ -21,15 +25,78 @@ interface StoryArtworkProps {
 export const StoryArtwork: React.FC<StoryArtworkProps> = ({
   imageUrl,
   svgTheme,
+  storyId,
+  ageGroup,
+  compact = false,
   alt,
   className = 'w-full h-full object-cover',
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
 
-  if (imageUrl && !imgFailed) {
+  const realisticMode = usesRealisticMedia(ageGroup);
+  const adultMedia = realisticMode && storyId ? ADULT_STORY_MEDIA[storyId] : undefined;
+
+  if (adultMedia?.plateKind && adultMedia.plateTitle) {
+    if (compact) {
+      return (
+        <div
+          role="img"
+          aria-label={alt}
+          className="w-full h-full bg-[#EFE9DC] text-blue-900 flex flex-col items-center justify-center"
+        >
+          {adultMedia.plateKind === 'creation' ? (
+            <Compass className="w-7 h-7" aria-hidden="true" />
+          ) : (
+            <ScrollText className="w-7 h-7" aria-hidden="true" />
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        className="w-full h-full bg-[#F6F1E6] p-5 sm:p-6 flex flex-col justify-between text-stone-900 border-b border-[#E6DFD3]"
+      >
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-mono font-semibold text-blue-900 tracking-tight">
+            {adultMedia.plateEyebrow}
+          </p>
+          <h4 className="font-display text-lg sm:text-xl font-bold text-stone-900 leading-snug">
+            {adultMedia.plateTitle}
+          </h4>
+          {adultMedia.plateSummary && (
+            <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
+              {adultMedia.plateSummary}
+            </p>
+          )}
+        </div>
+        {adultMedia.plateHighlights && (
+          <ul className="space-y-1.5 pt-2 border-t border-[#DFD7C8]">
+            {adultMedia.plateHighlights.map((item, idx) => (
+              <li
+                key={item}
+                className="text-xs font-medium text-stone-800 flex items-baseline gap-2"
+              >
+                <span className="font-mono text-[11px] font-bold text-blue-800 tabular-nums shrink-0">
+                  0{idx + 1}
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
+
+  const resolvedImageUrl = adultMedia?.imageUrl ?? imageUrl;
+
+  if (resolvedImageUrl && !imgFailed) {
     return (
       <img
-        src={imageUrl}
+        src={resolvedImageUrl}
         alt={alt}
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}

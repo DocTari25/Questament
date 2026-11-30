@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Flame, HelpCircle, Plus, Star } from 'lucide-react';
+import { HERO_ADULT_STUDY_PATH, usesRealisticMedia } from '../data/deepStudyData';
 import { AGE_GROUPS, BIBLE_STORIES, TRANSLATIONS } from '../data/scriptureData';
 import { AgeGroupId, ChildProfile, TranslationCode } from '../types/quest';
 import { ageToAgeGroup, getEffectiveStreak, hasCompletedToday } from '../utils/questLogic';
@@ -123,12 +124,28 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
               </div>
             </div>
             <div className="lg:col-span-5 min-h-[220px] lg:min-h-full relative">
-              <img
-                src="/src/assets/images/hero_quest_landscape_1795987246976.jpg"
-                alt="Sunlit cobblestone path winding through biblical green pastures"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
+              {(() => {
+                const activeProfile = childrenList.find((c) => c.id === activeChildId);
+                const showRealisticHero =
+                  (showAddForm && (learnerTrack === 'adults' || learnerTrack === 'teens')) ||
+                  (!showAddForm && usesRealisticMedia(activeProfile?.ageGroup));
+                return (
+                  <img
+                    src={
+                      showRealisticHero
+                        ? HERO_ADULT_STUDY_PATH
+                        : '/src/assets/images/hero_quest_landscape_1795987246976.jpg'
+                    }
+                    alt={
+                      showRealisticHero
+                        ? 'Adult learners reading an open Bible and ancient map together'
+                        : 'Sunlit cobblestone path winding through biblical green pastures'
+                    }
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                );
+              })()}
             </div>
           </div>
         </div>

@@ -1107,7 +1107,7 @@ export const BIBLE_STORIES: BibleStory[] = [
     testament: 'New Testament',
     bookReference: 'Luke 10:25–37',
     estimatedMinutes: 5,
-    imageUrl: '/src/assets/images/story_good_samaritan_1795987249955.jpg',
+    imageUrl: '/src/assets/images/kids_good_samaritan_bipoc_1796074673834.jpg',
     anchorVerseRef: 'Luke 10:27',
     anchorVerseText: {
       ESV: 'You shall love the Lord your God with all your heart and with all your soul and with all your strength and with all your mind, and your neighbor as yourself.',

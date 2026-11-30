@@ -11,7 +11,7 @@ import {
   Star,
   VolumeX,
 } from 'lucide-react';
-import { isDeepStudyTier } from '../data/deepStudyData';
+import { HERO_ADULT_STUDY_PATH, isDeepStudyTier, usesRealisticMedia } from '../data/deepStudyData';
 import { AGE_GROUPS, BADGE_DEFINITIONS, BIBLE_STORIES } from '../data/scriptureData';
 import { ChildProfile, GuidedTopic, QuestPathStep } from '../types/quest';
 import {
@@ -83,6 +83,9 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
               <StoryArtwork
                 imageUrl={storyData.imageUrl}
                 svgTheme={storyData.svgTheme}
+                storyId={storyData.id}
+                ageGroup={child.ageGroup}
+                compact
                 alt={storyData.title}
                 className="w-full h-full object-cover"
               />
@@ -251,8 +254,16 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
 
           <div className="lg:col-span-5 min-h-[220px] lg:min-h-full relative">
             <img
-              src="/src/assets/images/hero_quest_landscape_1795987246976.jpg"
-              alt="Winding cobblestone path through sunlit pastures"
+              src={
+                usesRealisticMedia(child.ageGroup)
+                  ? HERO_ADULT_STUDY_PATH
+                  : '/src/assets/images/hero_quest_landscape_1795987246976.jpg'
+              }
+              alt={
+                usesRealisticMedia(child.ageGroup)
+                  ? 'Adult learners reading an open Bible and ancient map together in sunlit study room'
+                  : 'Winding cobblestone path through sunlit pastures'
+              }
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />

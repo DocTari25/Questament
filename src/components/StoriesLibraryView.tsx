@@ -133,6 +133,8 @@ export const StoriesLibraryView: React.FC<StoriesLibraryViewProps> = ({
                     <StoryArtwork
                       imageUrl={story.imageUrl}
                       svgTheme={story.svgTheme}
+                      storyId={story.id}
+                      ageGroup={child.ageGroup}
                       alt={story.title}
                       className="w-full h-full object-cover"
                     />

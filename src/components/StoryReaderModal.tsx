@@ -14,7 +14,11 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { STORY_DEEP_STUDIES, isDeepStudyTier } from '../data/deepStudyData';
+import {
+  STORY_DEEP_STUDIES,
+  isDeepStudyTier,
+  usesRealisticMedia,
+} from '../data/deepStudyData';
 import { AGE_GROUPS, TRANSLATIONS } from '../data/scriptureData';
 import {
   BadgeDefinition,
@@ -352,37 +356,71 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
         {/* Body */}
         {stage === 'reading' && (
           <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Stage: Interactive Illustration with Tap Hotspots */}
+            {/* Left Stage: Interactive Illustration / Realistic Photo with Tap Hotspots */}
             <div className="lg:col-span-6 space-y-3">
-              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E6DFD3] bg-white">
-                <StoryArtwork
-                  imageUrl={story.imageUrl}
-                  svgTheme={story.svgTheme}
-                  alt={story.title}
-                  className="w-full h-full object-cover"
-                />
+              {(() => {
+                const useCleanNoteTray = usesRealisticMedia(child.ageGroup);
+                return (
+                  <>
+                    <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E6DFD3] bg-white">
+                      <StoryArtwork
+                        imageUrl={story.imageUrl}
+                        svgTheme={story.svgTheme}
+                        storyId={story.id}
+                        ageGroup={child.ageGroup}
+                        alt={story.title}
+                        className="w-full h-full object-cover"
+                      />
 
-                {story.discoveries.map((spot) => {
-                  const isActive = activeDiscoveryId === spot.id;
-                  return (
-                    <button
-                      key={spot.id}
-                      type="button"
-                      onClick={() => setActiveDiscoveryId(spot.id)}
-                      style={{ left: `${spot.xPercent}%`, top: `${spot.yPercent}%` }}
-                      aria-label={spot.label}
-                      className={`-translate-x-1/2 -translate-y-1/2 absolute min-h-[40px] px-3 py-1.5 rounded-full text-xs font-bold shadow-md transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap inline-flex items-center gap-1.5 ${
-                        isActive
-                          ? 'bg-amber-500 text-stone-950 ring-2 ring-white'
-                          : 'bg-white/95 text-stone-900 border border-stone-300'
-                      }`}
-                    >
-                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{spot.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                      {!useCleanNoteTray &&
+                        story.discoveries.map((spot) => {
+                          const isActive = activeDiscoveryId === spot.id;
+                          return (
+                            <button
+                              key={spot.id}
+                              type="button"
+                              onClick={() => setActiveDiscoveryId(spot.id)}
+                              style={{ left: `${spot.xPercent}%`, top: `${spot.yPercent}%` }}
+                              aria-label={spot.label}
+                              className={`-translate-x-1/2 -translate-y-1/2 absolute min-h-[40px] px-3 py-1.5 rounded-full text-xs font-bold shadow-md transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap inline-flex items-center gap-1.5 ${
+                                isActive
+                                  ? 'bg-amber-500 text-stone-950 ring-2 ring-white'
+                                  : 'bg-white/95 text-stone-900 border border-stone-300'
+                              }`}
+                            >
+                              <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>{spot.label}</span>
+                            </button>
+                          );
+                        })}
+                    </div>
+
+                    {useCleanNoteTray && (
+                      <div className="flex flex-wrap gap-2">
+                        {story.discoveries.map((spot) => {
+                          const isActive = activeDiscoveryId === spot.id;
+                          return (
+                            <button
+                              key={spot.id}
+                              type="button"
+                              onClick={() => setActiveDiscoveryId(spot.id)}
+                              aria-pressed={isActive}
+                              className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                                isActive
+                                  ? 'border-blue-700 bg-blue-50 text-blue-900'
+                                  : 'border-[#DCD4C6] bg-white text-stone-800 hover:bg-stone-50'
+                              }`}
+                            >
+                              <Eye className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
+                              <span>{spot.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
 
               {activeDiscovery && (
                 <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 space-y-1">
