@@ -107,10 +107,92 @@ export interface BadgeDefinition {
 export interface ActivityLogEntry {
   id: string;
   timestamp: string;
-  type: 'story' | 'memory' | 'badge';
+  type: 'story' | 'memory' | 'badge' | 'topic';
   title: string;
   detail: string;
   starsEarned: number;
+}
+
+export type DeepStudyAgeKey = 'teens' | 'adult-beginner' | 'adult-intermediate' | 'adult-advanced';
+
+export type StudyVisualKind =
+  | 'map-ane'
+  | 'map-galilee'
+  | 'diagram-sanctuary'
+  | 'diagram-covenant-timeline'
+  | 'diagram-literary-structure';
+
+export interface MapCallout {
+  label: string;
+  detail: string;
+  xPercent: number;
+  yPercent: number;
+}
+
+export interface KeyTermNote {
+  term: string;
+  language: 'Hebrew' | 'Greek' | 'Aramaic';
+  transliteration: string;
+  meaning: string;
+}
+
+export interface DeepDiveContext {
+  storyId: string;
+  /** Expanded multi-paragraph readings appended per age tier for Teens & Adults */
+  expandedReadingByAge: Record<DeepStudyAgeKey, string[]>;
+  historicalTimes: {
+    era: string;
+    paragraphs: string[];
+  };
+  authorshipAndGenre: {
+    attribution: string;
+    genre: string;
+    audience: string;
+    paragraphs: string[];
+  };
+  geographicalSetting: {
+    region: string;
+    summary: string;
+    visualKind: StudyVisualKind;
+    mapCallouts?: MapCallout[];
+  };
+  keyTerms: KeyTermNote[];
+  crossReferences: { reference: string; connection: string }[];
+  secondaryDiagramKind: 'diagram-covenant-timeline' | 'diagram-literary-structure';
+  secondaryDiagramNote: string;
+}
+
+export type TopicCategory =
+  | 'Theology & Doctrine'
+  | 'Life & Discipleship'
+  | 'Biblical History & Context'
+  | 'Scripture & Hermeneutics';
+
+export interface TopicLessonStage {
+  title: string;
+  focusLabel: string;
+  paragraphsByAge: Record<DeepStudyAgeKey, string[]>;
+  diveDeeperNote: string;
+}
+
+export interface GuidedTopic {
+  id: string;
+  title: string;
+  category: TopicCategory;
+  subtitle: string;
+  estimatedMinutes: number;
+  keywords: string[];
+  scriptureBooks: string[];
+  anchorVerseRef: string;
+  anchorText: TranslationRecord;
+  visualKind: StudyVisualKind;
+  visualCaption: string;
+  mapCallouts?: MapCallout[];
+  authorshipContext: string;
+  stages: TopicLessonStage[];
+  keyTerms: KeyTermNote[];
+  checkQuestion: StoryQuizQuestion;
+  relatedStoryIds: string[];
 }
 
 export interface ChildProfile {
@@ -121,9 +203,11 @@ export interface ChildProfile {
   preferredTranslation: TranslationCode;
   avatarColor: string;
   avatarInitial: string;
+  preferredStartStepId?: string;
   completedStepIds: string[];
   completedStoryIds: string[];
   masteredVerseIds: string[];
+  completedTopicIds?: string[];
   translationsExplored: TranslationCode[];
   earnedBadgeIds: string[];
   stars: number;

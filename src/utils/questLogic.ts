@@ -10,8 +10,10 @@ import {
   AppPersistedState,
   BadgeDefinition,
   ChildProfile,
+  GuidedTopic,
   MemoryVerse,
   QuestPathStep,
+  TopicCategory,
   TranslationCode,
 } from '../types/quest';
 
@@ -170,14 +172,66 @@ export function buildQuestPathSteps(ageGroup: AgeGroupId): QuestPathStep[] {
 
 export function getNextRecommendedStep(
   steps: QuestPathStep[],
-  completedStepIds: string[]
+  completedStepIds: string[],
+  preferredStartStepId?: string
 ): QuestPathStep | null {
-  for (const step of steps) {
+  if (steps.length === 0) return null;
+
+  const startIdx = preferredStartStepId
+    ? Math.max(
+        0,
+        steps.findIndex((s) => s.id === preferredStartStepId)
+      )
+    : 0;
+
+  for (let offset = 0; offset < steps.length; offset++) {
+    const step = steps[(startIdx + offset) % steps.length];
     if (!completedStepIds.includes(step.id)) {
       return step;
     }
   }
-  return steps[0] ?? null;
+
+  return steps[startIdx] ?? steps[0] ?? null;
+}
+
+export function setPreferredStartStep(
+  profile: ChildProfile,
+  stepId: string
+): ChildProfile {
+  return {
+    ...profile,
+    preferredStartStepId: stepId || undefined,
+  };
+}
+
+export function filterGuidedTopics(
+  topics: GuidedTopic[],
+  query: string,
+  category: 'All' | TopicCategory = 'All'
+): GuidedTopic[] {
+  const normalizedQuery = query.trim().toLowerCase();
+  const tokens = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : [];
+
+  return topics.filter((topic) => {
+    if (category !== 'All' && topic.category !== category) {
+      return false;
+    }
+    if (tokens.length === 0) return true;
+
+    const haystack = [
+      topic.title,
+      topic.subtitle,
+      topic.category,
+      topic.anchorVerseRef,
+      topic.authorshipContext,
+      ...topic.keywords,
+      ...topic.scriptureBooks,
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    return tokens.every((token) => haystack.includes(token));
+  });
 }
 
 export interface MemoryChallenge {
@@ -627,12 +681,75 @@ export function computeParentSummary(
   };
 }
 
+export function recordTopicCompletion(
+  profile: ChildProfile,
+  topicId: string,
+  topicTitle: string,
+  todayStr: string = getTodayDateString()
+): {
+  updatedProfile: ChildProfile;
+  newlyUnlocked: BadgeDefinition[];
+  starsAdded: number;
+  streakIncreased: boolean;
+} {
+  const existingTopics = profile.completedTopicIds ?? [];
+  const alreadyCompleted = existingTopics.includes(topicId);
+  const starsAdded = alreadyCompleted ? 5 : 20;
+  const completedTopicIds = alreadyCompleted ? existingTopics : [...existingTopics, topicId];
+
+  const streakUpdate = applyDailyStreak(profile, todayStr);
+
+  const newEntry: ActivityLogEntry = {
+    id: `log-topic-${Date.now()}-${topicId}`,
+    timestamp: 'Just now',
+    type: 'topic',
+    title: topicTitle,
+    detail: 'Completed guided topic lesson',
+    starsEarned: starsAdded,
+  };
+
+  const draft: ChildProfile = {
+    ...profile,
+    completedTopicIds,
+    stars: profile.stars + starsAdded,
+    minutesLearned: profile.minutesLearned + 7,
+    streakDays: streakUpdate.streakDays,
+    longestStreak: streakUpdate.longestStreak,
+    lastActiveDate: streakUpdate.lastActiveDate,
+    activityLog: [newEntry, ...profile.activityLog].slice(0, 20),
+  };
+
+  const { earnedBadgeIds, newlyUnlocked } = evaluateEarnedBadges(draft);
+  const badgeEntries: ActivityLogEntry[] = newlyUnlocked.map((b, i) => ({
+    id: `log-badge-${Date.now()}-${i}`,
+    timestamp: 'Just now',
+    type: 'badge',
+    title: `${b.title} Badge`,
+    detail: b.requirementText,
+    starsEarned: 5,
+  }));
+
+  return {
+    updatedProfile: {
+      ...draft,
+      earnedBadgeIds,
+      stars: draft.stars + newlyUnlocked.length * 5,
+      activityLog: [...badgeEntries, ...draft.activityLog].slice(0, 20),
+    },
+    newlyUnlocked,
+    starsAdded: starsAdded + newlyUnlocked.length * 5,
+    streakIncreased: streakUpdate.streakIncreased,
+  };
+}
+
 function hydrateProfile(raw: ChildProfile): ChildProfile {
   return {
     ...raw,
     streakDays: raw.streakDays ?? 0,
     longestStreak: raw.longestStreak ?? 0,
     lastActiveDate: raw.lastActiveDate ?? '',
+    completedTopicIds: raw.completedTopicIds ?? [],
+    preferredStartStepId: raw.preferredStartStepId,
   };
 }
 

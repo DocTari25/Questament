@@ -27,7 +27,8 @@ interface ParentCornerViewProps {
     name: string,
     age: number,
     ageGroup: AgeGroupId,
-    translation: TranslationCode
+    translation: TranslationCode,
+    preferredStartStepId?: string
   ) => void;
 }
 
@@ -503,7 +504,7 @@ export const ParentCornerView: React.FC<ParentCornerViewProps> = ({
             </h2>
             {activeChild.activityLog.length === 0 ? (
               <p className="text-sm text-stone-500">
-                No completed lessons yet. Start Step 1 on the Quest Path!
+                No completed lessons yet. Choose any passage or topic on the Quest Path to begin!
               </p>
             ) : (
               <ul className="divide-y divide-[#F1ECE2]">

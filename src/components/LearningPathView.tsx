@@ -11,8 +11,9 @@ import {
   Star,
   VolumeX,
 } from 'lucide-react';
+import { isDeepStudyTier } from '../data/deepStudyData';
 import { AGE_GROUPS, BADGE_DEFINITIONS, BIBLE_STORIES } from '../data/scriptureData';
-import { ChildProfile, QuestPathStep } from '../types/quest';
+import { ChildProfile, GuidedTopic, QuestPathStep } from '../types/quest';
 import {
   buildQuestPathSteps,
   getEffectiveStreak,
@@ -21,12 +22,15 @@ import {
 } from '../utils/questLogic';
 import { PWAInstallButton } from './PWAInstallButton';
 import { StoryArtwork } from './StorySvgArt';
+import { TopicExplorerSection } from './TopicExplorerSection';
 
 interface LearningPathViewProps {
   child: ChildProfile;
   musicEnabled: boolean;
   onToggleMusic: () => void;
   onLaunchStep: (step: QuestPathStep) => void;
+  onChangeStartStep: (stepId: string) => void;
+  onSelectTopic: (topic: GuidedTopic) => void;
   onOpenTutorial: () => void;
 }
 
@@ -35,13 +39,18 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
   musicEnabled,
   onToggleMusic,
   onLaunchStep,
+  onChangeStartStep,
+  onSelectTopic,
   onOpenTutorial,
 }) => {
   const ageMeta = AGE_GROUPS[child.ageGroup];
   const steps = buildQuestPathSteps(child.ageGroup);
-  const nextStep = getNextRecommendedStep(steps, child.completedStepIds) ?? steps[0];
+  const nextStep =
+    getNextRecommendedStep(steps, child.completedStepIds, child.preferredStartStepId) ?? steps[0];
   const effectiveStreak = getEffectiveStreak(child);
   const doneToday = hasCompletedToday(child);
+  const isDeepTier = isDeepStudyTier(child.ageGroup);
+  const storySteps = steps.filter((s) => s.type === 'story');
 
   const oldTestamentSteps = steps.filter((s) => s.section === 'Part 1');
   const newTestamentSteps = steps.filter((s) => s.section === 'Part 2');
@@ -49,6 +58,7 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
   const renderStepNode = (step: QuestPathStep, indexInSection: number) => {
     const isCompleted = child.completedStepIds.includes(step.id);
     const isRecommended = nextStep?.id === step.id;
+    const isStartingPoint = child.preferredStartStepId === step.id;
     const isStory = step.type === 'story';
     const storyData = isStory ? BIBLE_STORIES.find((s) => s.id === step.targetId) : undefined;
     const isEven = indexInSection % 2 === 1;
@@ -58,10 +68,8 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
         key={step.id}
         className={`flex flex-col ${isEven ? 'md:items-end' : 'md:items-start'}`}
       >
-        <button
-          type="button"
-          onClick={() => onLaunchStep(step)}
-          className={`w-full md:w-[82%] text-left rounded-2xl border p-4 sm:p-5 transition-all hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 flex items-center gap-4 sm:gap-5 ${
+        <div
+          className={`w-full md:w-[86%] rounded-2xl border p-4 sm:p-5 transition-all hover:shadow-md flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 ${
             isRecommended
               ? 'bg-white border-blue-600 ring-2 ring-blue-600/20 shadow-sm'
               : isCompleted
@@ -95,33 +103,59 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
               <span>{step.realm}</span>
               <span aria-hidden="true">·</span>
               <span>{isStory ? 'Audio & Story' : 'Scripture Memory'}</span>
+              {isCompleted ? (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Completed</span>
+                  </span>
+                </>
+              ) : isRecommended ? (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-blue-700">
+                    <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Up Next</span>
+                  </span>
+                </>
+              ) : null}
             </div>
             <h3 className="font-display text-lg sm:text-xl font-semibold text-stone-900 truncate">
               {step.title}
             </h3>
-            <p className="text-sm text-stone-600 truncate">{step.subtitle}</p>
+            <p className="text-sm text-stone-600 truncate">
+              {step.subtitle} ·{' '}
+              <span className="font-mono font-semibold text-amber-700 tabular-nums">
+                +{step.starsReward} stars
+              </span>
+            </p>
           </div>
 
-          {/* Explicit Status & Action */}
-          <div className="shrink-0 flex flex-col items-end gap-1.5">
-            {isCompleted ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
-                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                <span>Completed</span>
-              </span>
-            ) : isRecommended ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700">
-                <Compass className="w-4 h-4" aria-hidden="true" />
-                <span>Up Next</span>
-              </span>
-            ) : (
-              <span className="text-xs font-medium text-stone-500">Ready</span>
-            )}
-            <span className="text-xs font-mono font-semibold text-amber-700 tabular-nums">
-              +{step.starsReward} stars
-            </span>
+          {/* Explicit Actions (non-nested buttons) */}
+          <div className="shrink-0 flex flex-wrap sm:flex-col items-center sm:items-end gap-2">
+            <button
+              type="button"
+              onClick={() => onLaunchStep(step)}
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-blue-700 text-white text-xs sm:text-sm font-semibold hover:bg-blue-800 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+              <span>{isCompleted ? 'Review' : 'Open Lesson'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeStartStep(step.id)}
+              aria-pressed={isStartingPoint}
+              className={`min-h-[34px] px-3 py-1 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
+                isStartingPoint
+                  ? 'border-blue-600 bg-blue-50 text-blue-800'
+                  : 'border-[#DCD4C6] bg-[#FAF7F0] text-stone-700 hover:bg-[#EFEAE0]'
+              }`}
+            >
+              {isStartingPoint ? 'Starting Point ✓' : 'Start Here'}
+            </button>
           </div>
-        </button>
+        </div>
       </div>
     );
   };
@@ -146,48 +180,72 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              {nextStep && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-3">
+                {nextStep && (
+                  <button
+                    type="button"
+                    onClick={() => onLaunchStep(nextStep)}
+                    className="min-h-[48px] px-6 py-3 rounded-xl bg-blue-700 text-white text-sm sm:text-base font-semibold hover:bg-blue-800 transition-colors inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                    <span>
+                      Continue Step {nextStep.stepNumber}: {nextStep.title}
+                    </span>
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => onLaunchStep(nextStep)}
-                  className="min-h-[48px] px-6 py-3 rounded-xl bg-blue-700 text-white text-sm sm:text-base font-semibold hover:bg-blue-800 transition-colors inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  onClick={onToggleMusic}
+                  aria-pressed={musicEnabled}
+                  className={`min-h-[48px] px-4 py-3 rounded-xl border text-sm font-semibold transition-colors inline-flex items-center gap-2 whitespace-nowrap ${
+                    musicEnabled
+                      ? 'bg-amber-50 border-amber-400 text-amber-900'
+                      : 'bg-white border-[#DCD4C6] text-stone-700 hover:bg-stone-50'
+                  }`}
                 >
-                  <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                  <span>
-                    Continue Step {nextStep.stepNumber}: {nextStep.title}
-                  </span>
+                  {musicEnabled ? (
+                    <Music className="w-4 h-4 text-amber-700" aria-hidden="true" />
+                  ) : (
+                    <VolumeX className="w-4 h-4 text-stone-500" aria-hidden="true" />
+                  )}
+                  <span>{musicEnabled ? 'Quest Music: On' : 'Play Quest Music'}</span>
                 </button>
-              )}
 
-              <button
-                type="button"
-                onClick={onToggleMusic}
-                aria-pressed={musicEnabled}
-                className={`min-h-[48px] px-4 py-3 rounded-xl border text-sm font-semibold transition-colors inline-flex items-center gap-2 whitespace-nowrap ${
-                  musicEnabled
-                    ? 'bg-amber-50 border-amber-400 text-amber-900'
-                    : 'bg-white border-[#DCD4C6] text-stone-700 hover:bg-stone-50'
-                }`}
-              >
-                {musicEnabled ? (
-                  <Music className="w-4 h-4 text-amber-700" aria-hidden="true" />
-                ) : (
-                  <VolumeX className="w-4 h-4 text-stone-500" aria-hidden="true" />
-                )}
-                <span>{musicEnabled ? 'Quest Music: On' : 'Play Quest Music'}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={onOpenTutorial}
+                  className="min-h-[48px] px-4 py-3 rounded-xl border border-[#DCD4C6] bg-white text-stone-700 text-sm font-semibold hover:bg-stone-50 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                >
+                  <HelpCircle className="w-4 h-4 text-blue-700" aria-hidden="true" />
+                  <span>How to Play</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={onOpenTutorial}
-                className="min-h-[48px] px-4 py-3 rounded-xl border border-[#DCD4C6] bg-white text-stone-700 text-sm font-semibold hover:bg-stone-50 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-              >
-                <HelpCircle className="w-4 h-4 text-blue-700" aria-hidden="true" />
-                <span>How to Play</span>
-              </button>
+                <PWAInstallButton />
+              </div>
 
-              <PWAInstallButton />
+              {/* Start Anywhere Selector */}
+              <div className="rounded-2xl border border-[#E6DFD3] bg-[#FAF7F0] p-3.5 space-y-1.5 min-w-0">
+                <label
+                  htmlFor="quest-start-step-select"
+                  className="block text-xs font-bold text-stone-700"
+                >
+                  Start Journey Anywhere
+                </label>
+                <select
+                  id="quest-start-step-select"
+                  value={child.preferredStartStepId ?? 'step-1'}
+                  onChange={(e) => onChangeStartStep(e.target.value)}
+                  className="w-full min-w-0 min-h-[42px] px-3 py-1.5 rounded-xl border border-[#D6CEC0] bg-white text-xs sm:text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                >
+                  {storySteps.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      Step {s.stepNumber}: {s.title} ({s.subtitle.split(' · ')[0]})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
@@ -248,6 +306,11 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
         </div>
       </section>
 
+      {/* Topic Explorer Prominent for Teens & Adults */}
+      {isDeepTier && (
+        <TopicExplorerSection child={child} onSelectTopic={onSelectTopic} />
+      )}
+
       {/* Old Testament Trail */}
       <section aria-labelledby="ot-trail-heading" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E6DFD3] pb-3">
@@ -258,7 +321,8 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
             </h2>
           </div>
           <p className="text-sm text-stone-600">
-            Creation Garden &amp; Shepherd Fields · Genesis to Daniel
+            Creation Garden &amp; Shepherd Fields · Genesis to Daniel · Start any step out of
+            sequence
           </p>
         </div>
 
@@ -285,6 +349,10 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
           {newTestamentSteps.map((step, idx) => renderStepNode(step, idx))}
         </div>
       </section>
+
+      {!isDeepTier && (
+        <TopicExplorerSection child={child} onSelectTopic={onSelectTopic} />
+      )}
     </div>
   );
 };

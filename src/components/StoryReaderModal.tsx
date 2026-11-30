@@ -14,6 +14,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { STORY_DEEP_STUDIES, isDeepStudyTier } from '../data/deepStudyData';
 import { AGE_GROUPS, TRANSLATIONS } from '../data/scriptureData';
 import {
   BadgeDefinition,
@@ -22,6 +23,7 @@ import {
   TranslationCode,
 } from '../types/quest';
 import { soundEngine } from '../utils/soundEngine';
+import { DeepDivePanel } from './DeepDivePanel';
 import { StoryArtwork } from './StorySvgArt';
 
 interface StoryReaderModalProps {
@@ -80,6 +82,18 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
   const currentScene = story.scenes[sceneIndex];
   const quiz = story.quizByAge[child.ageGroup];
   const activeDiscovery = story.discoveries.find((d) => d.id === activeDiscoveryId);
+  const deepStudy = STORY_DEEP_STUDIES[story.id];
+  const isDeepTier = isDeepStudyTier(child.ageGroup);
+  const expandedParagraphs: string[] =
+    deepStudy && isDeepStudyTier(child.ageGroup)
+      ? deepStudy.expandedReadingByAge[child.ageGroup]
+      : [];
+  const sceneExpandedParagraphs =
+    expandedParagraphs.length === 0
+      ? []
+      : sceneIndex === 0
+        ? expandedParagraphs.slice(0, Math.min(2, expandedParagraphs.length))
+        : [expandedParagraphs[Math.min(sceneIndex + 1, expandedParagraphs.length - 1)]];
 
   const stopNarration = () => {
     if (fallbackTimerRef.current !== null && typeof window !== 'undefined') {
@@ -109,7 +123,9 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
       return;
     }
 
-    const sceneText = `${currentScene.title}. ${currentScene.textByAge[child.ageGroup]} ${
+    const expandedNarration =
+      sceneExpandedParagraphs.length > 0 ? ` ${sceneExpandedParagraphs.join(' ')}` : '';
+    const sceneText = `${currentScene.title}. ${currentScene.textByAge[child.ageGroup]}${expandedNarration} ${
       sceneIndex === story.scenes.length - 1
         ? `Scripture anchor, ${story.anchorVerseRef}: ${story.anchorVerseText[translation]}`
         : ''
@@ -171,6 +187,7 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
     child.ageGroup,
     currentScene.title,
     currentScene.textByAge,
+    sceneExpandedParagraphs,
     story.scenes.length,
     story.anchorVerseRef,
     story.anchorVerseText,
@@ -396,6 +413,22 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
                 <p className="text-base sm:text-lg text-stone-700 leading-relaxed">
                   {currentScene.textByAge[child.ageGroup]}
                 </p>
+
+                {sceneExpandedParagraphs.length > 0 && (
+                  <div className="pt-3 mt-3 border-t border-[#F0EAE0] space-y-3">
+                    <p className="text-xs font-semibold text-blue-800">
+                      Expanded Study Reading · {ageMeta.label}
+                    </p>
+                    {sceneExpandedParagraphs.map((para) => (
+                      <p
+                        key={para.slice(0, 32)}
+                        className="text-sm sm:text-base text-stone-700 leading-relaxed"
+                      >
+                        {para}
+                      </p>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Anchor Scripture with 5-Translation Selector */}
@@ -485,6 +518,15 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
                 </button>
               </div>
             </div>
+
+            {deepStudy && isDeepTier && (
+              <div className="lg:col-span-12">
+                <DeepDivePanel
+                  context={deepStudy}
+                  defaultOpen={child.ageGroup.startsWith('adult-')}
+                />
+              </div>
+            )}
           </div>
         )}
 

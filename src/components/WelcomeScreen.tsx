@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Flame, HelpCircle, Plus, Star } from 'lucide-react';
-import { AGE_GROUPS, TRANSLATIONS } from '../data/scriptureData';
+import { AGE_GROUPS, BIBLE_STORIES, TRANSLATIONS } from '../data/scriptureData';
 import { AgeGroupId, ChildProfile, TranslationCode } from '../types/quest';
 import { ageToAgeGroup, getEffectiveStreak, hasCompletedToday } from '../utils/questLogic';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -13,7 +13,8 @@ interface WelcomeScreenProps {
     name: string,
     age: number,
     ageGroup: AgeGroupId,
-    translation: TranslationCode
+    translation: TranslationCode,
+    preferredStartStepId?: string
   ) => void;
   onOpenTutorial: () => void;
 }
@@ -40,6 +41,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
     'adult-beginner' | 'adult-intermediate' | 'adult-advanced'
   >('adult-beginner');
   const [translation, setTranslation] = useState<TranslationCode>('ESV');
+  const [startStepId, setStartStepId] = useState<string>('step-1');
   const [error, setError] = useState('');
 
   const filteredProfiles = childrenList.filter((profile) => {
@@ -82,8 +84,9 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
     }
 
     setError('');
-    onAddLearner(trimmed, resolvedAge, resolvedGroup, translation);
+    onAddLearner(trimmed, resolvedAge, resolvedGroup, translation, startStepId);
     setName('');
+    setStartStepId('step-1');
     setShowAddForm(false);
   };
 
@@ -338,6 +341,32 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div className="max-w-lg">
+                <label
+                  htmlFor="welcome-start-step"
+                  className="block text-sm font-semibold text-stone-700 mb-1"
+                >
+                  Starting Passage (Begin Anywhere)
+                </label>
+                <select
+                  id="welcome-start-step"
+                  value={startStepId}
+                  onChange={(e) => setStartStepId(e.target.value)}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D6CEC0] bg-[#FAF7F0] text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                >
+                  {[...BIBLE_STORIES]
+                    .sort((a, b) => a.order - b.order)
+                    .map((story, idx) => {
+                      const stepNum = idx * 2 + 1;
+                      return (
+                        <option key={story.id} value={`step-${stepNum}`}>
+                          Step {stepNum}: {story.bookReference} — {story.title}
+                        </option>
+                      );
+                    })}
+                </select>
               </div>
               {error && (
                 <p role="alert" className="text-sm font-medium text-red-700">

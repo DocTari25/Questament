@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BadgeBookView } from './components/BadgeBookView';
+import { GuidedTopicLessonModal } from './components/GuidedTopicLessonModal';
 import { LearningPathView } from './components/LearningPathView';
 import { MemoryArenaView } from './components/MemoryArenaView';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -15,6 +16,7 @@ import {
   AppPersistedState,
   BibleStory,
   ChildProfile,
+  GuidedTopic,
   MainTab,
   QuestPathStep,
   TranslationCode,
@@ -23,8 +25,10 @@ import {
   loadPersistedState,
   recordMemoryMastery,
   recordStoryCompletion,
+  recordTopicCompletion,
   recordTranslationExplored,
   savePersistedState,
+  setPreferredStartStep,
 } from './utils/questLogic';
 import { soundEngine } from './utils/soundEngine';
 
@@ -39,6 +43,7 @@ export default function App() {
   });
   const [activeTab, setActiveTab] = useState<MainTab>('path');
   const [activeStory, setActiveStory] = useState<BibleStory | null>(null);
+  const [activeTopic, setActiveTopic] = useState<GuidedTopic | null>(null);
   const [memoryInitialVerseId, setMemoryInitialVerseId] = useState<string | undefined>(undefined);
   const [musicEnabled, setMusicEnabled] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
@@ -87,7 +92,8 @@ export default function App() {
     name: string,
     age: number,
     ageGroup: AgeGroupId,
-    translation: TranslationCode
+    translation: TranslationCode,
+    preferredStartStepId?: string
   ) => {
     const isFirstProfile = appState.children.length === 0;
     const newId = `learner-${Date.now()}`;
@@ -100,9 +106,11 @@ export default function App() {
       preferredTranslation: translation,
       avatarColor: color,
       avatarInitial: name.charAt(0).toUpperCase(),
+      preferredStartStepId: preferredStartStepId || 'step-1',
       completedStepIds: [],
       completedStoryIds: [],
       masteredVerseIds: [],
+      completedTopicIds: [],
       translationsExplored: [translation],
       earnedBadgeIds: [],
       stars: 0,
@@ -201,6 +209,29 @@ export default function App() {
     setActiveTab('memory');
   };
 
+  const handleChangeStartStep = (stepId: string) => {
+    updateChildProfile(setPreferredStartStep(activeChild, stepId));
+  };
+
+  const handleCompleteTopic = (topicId: string, topicTitle: string) => {
+    const result = recordTopicCompletion(activeChild, topicId, topicTitle);
+    updateChildProfile(result.updatedProfile);
+    return {
+      newlyUnlocked: result.newlyUnlocked,
+      starsAdded: result.starsAdded,
+      streakDays: result.updatedProfile.streakDays,
+      streakIncreased: result.streakIncreased,
+    };
+  };
+
+  const handleOpenRelatedStoryFromTopic = (storyId: string) => {
+    const story = BIBLE_STORIES.find((s) => s.id === storyId);
+    setActiveTopic(null);
+    if (story) {
+      setActiveStory(story);
+    }
+  };
+
   if (showWelcome || !activeChild) {
     return (
       <>
@@ -235,6 +266,8 @@ export default function App() {
             musicEnabled={musicEnabled}
             onToggleMusic={handleToggleMusic}
             onLaunchStep={handleLaunchStep}
+            onChangeStartStep={handleChangeStartStep}
+            onSelectTopic={(topic) => setActiveTopic(topic)}
             onOpenTutorial={() => setShowTutorial(true)}
           />
         )}
@@ -302,6 +335,19 @@ export default function App() {
           onTranslationUsed={handleTranslationUsed}
           onCompleteStory={handleCompleteStory}
           onOpenMemoryForStory={handleOpenMemoryForStory}
+        />
+      )}
+
+      {activeTopic && (
+        <GuidedTopicLessonModal
+          topic={activeTopic}
+          child={activeChild}
+          musicEnabled={musicEnabled}
+          onToggleMusic={handleToggleMusic}
+          onClose={() => setActiveTopic(null)}
+          onTranslationUsed={handleTranslationUsed}
+          onCompleteTopic={handleCompleteTopic}
+          onOpenRelatedStory={handleOpenRelatedStoryFromTopic}
         />
       )}
 

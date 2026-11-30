@@ -6,14 +6,18 @@ import {
   buildQuestPathSteps,
   computeParentSummary,
   evaluateEarnedBadges,
+  filterGuidedTopics,
   generateMemoryChallenge,
   getEffectiveStreak,
   getNextRecommendedStep,
   gradeMemoryChallenge,
   recordMemoryMastery,
   recordStoryCompletion,
+  recordTopicCompletion,
+  setPreferredStartStep,
 } from './questLogic';
-import { AGE_GROUPS, INITIAL_PERSISTED_STATE, MEMORY_VERSES } from '../data/scriptureData';
+import { GUIDED_TOPICS, STORY_DEEP_STUDIES } from '../data/deepStudyData';
+import { AGE_GROUPS, BIBLE_STORIES, INITIAL_PERSISTED_STATE, MEMORY_VERSES } from '../data/scriptureData';
 import { ChildProfile, TranslationCode } from '../types/quest';
 
 function makeTestProfile(overrides: Partial<ChildProfile> = {}): ChildProfile {
@@ -192,4 +196,72 @@ test('computeParentSummary includes streak metrics alongside Old & New Testament
   assert.equal(summary.completedStories, 2);
   assert.equal(summary.effectiveStreak, 4);
   assert.equal(summary.completedToday, true);
+});
+
+test('getNextRecommendedStep respects out-of-sequence preferredStartStepId and wraps cleanly', () => {
+  const steps = buildQuestPathSteps('adult-intermediate');
+  const startAtStorm = getNextRecommendedStep(steps, [], 'step-11');
+  assert.ok(startAtStorm);
+  assert.equal(startAtStorm.id, 'step-11');
+
+  // Completing step-11 moves to step-12 rather than reverting to Genesis 1 (step-1)
+  const afterStorm = getNextRecommendedStep(steps, ['step-11'], 'step-11');
+  assert.ok(afterStorm);
+  assert.equal(afterStorm.id, 'step-12');
+
+  // Wrapping around once remaining steps from step-11..16 are complete picks step-1
+  const laterStepsDone = ['step-11', 'step-12', 'step-13', 'step-14', 'step-15', 'step-16'];
+  const wrapped = getNextRecommendedStep(steps, laterStepsDone, 'step-11');
+  assert.ok(wrapped);
+  assert.equal(wrapped.id, 'step-1');
+
+  const updated = setPreferredStartStep(makeTestProfile({ ageGroup: 'teens' }), 'step-9');
+  assert.equal(updated.preferredStartStepId, 'step-9');
+});
+
+test('filterGuidedTopics searches keywords, books, and categories accurately', () => {
+  const graceHits = filterGuidedTopics(GUIDED_TOPICS, 'ephesians grace');
+  assert.ok(graceHits.some((t) => t.id === 'topic-grace-salvation'));
+
+  const anxietyHits = filterGuidedTopics(GUIDED_TOPICS, 'anxiety', 'Life & Discipleship');
+  assert.equal(anxietyHits.length, 1);
+  assert.equal(anxietyHits[0].id, 'topic-anxiety-courage');
+
+  const emptyHits = filterGuidedTopics(GUIDED_TOPICS, 'nonexistentxyztopic');
+  assert.equal(emptyHits.length, 0);
+});
+
+test('recordTopicCompletion awards stars, tracks topic completion, and advances daily streak', () => {
+  const learner = makeTestProfile({ ageGroup: 'adult-beginner', age: 28 });
+  const result = recordTopicCompletion(
+    learner,
+    'topic-grace-salvation',
+    'Grace vs. Earning: How Salvation Works',
+    '2026-11-30'
+  );
+  assert.equal(result.starsAdded, 20);
+  assert.equal(result.updatedProfile.streakDays, 1);
+  assert.ok(result.updatedProfile.completedTopicIds?.includes('topic-grace-salvation'));
+
+  // Repeat completion gives review bonus without duplicating ID
+  const repeat = recordTopicCompletion(
+    result.updatedProfile,
+    'topic-grace-salvation',
+    'Grace vs. Earning: How Salvation Works',
+    '2026-11-30'
+  );
+  assert.equal(repeat.starsAdded, 5);
+  assert.equal(repeat.updatedProfile.completedTopicIds?.length, 1);
+});
+
+test('every BibleStory has matching expansive deep-study content for Teens and Adults', () => {
+  for (const story of BIBLE_STORIES) {
+    const deep = STORY_DEEP_STUDIES[story.id];
+    assert.ok(deep, `Missing deep study entry for ${story.id}`);
+    assert.ok(deep.expandedReadingByAge['adult-beginner'].length >= 2);
+    assert.ok(deep.expandedReadingByAge['adult-intermediate'].length >= 2);
+    assert.ok(deep.expandedReadingByAge['adult-advanced'].length >= 2);
+    assert.ok(deep.historicalTimes.paragraphs.length >= 2);
+    assert.ok(deep.authorshipAndGenre.paragraphs.length >= 2);
+  }
 });
