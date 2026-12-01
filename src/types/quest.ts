@@ -12,7 +12,7 @@ export type TranslationCode = 'ESV' | 'NIV' | 'NRSVUe' | 'NASB' | 'MSG';
 
 export type Testament = 'Old Testament' | 'New Testament';
 
-export type MainTab = 'path' | 'stories' | 'memory' | 'badges' | 'parents';
+export type MainTab = 'path' | 'topics' | 'studies' | 'memory' | 'badges' | 'parents';
 
 export interface AgeGroupMeta {
   id: AgeGroupId;
@@ -136,6 +136,44 @@ export interface KeyTermNote {
   meaning: string;
 }
 
+export interface ScholarlySource {
+  citation: string;
+  sourceType: 'Academic Commentary' | 'Peer-Reviewed Journal' | 'Contemporary Scholarship';
+  keyInsight: string;
+}
+
+export type ReflectionHeadingQuestion =
+  | 'What do you Think?'
+  | 'What do you Believe?'
+  | 'How would you Feel?';
+
+export interface OpenEndedPrompt {
+  headingQuestion: ReflectionHeadingQuestion;
+  promptText: string;
+  scholarlyFocus: string;
+  shortPrompt?: string;
+  longPrompt?: string;
+}
+
+export interface ReflectionTurn {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  format?: 'standard' | 'short' | 'long';
+  inputMethod?: 'keyboard' | 'voice';
+  timestamp: string;
+}
+
+export interface RabbitTrailStop {
+  id: string;
+  chosenPrompt: string;
+  title: string;
+  paragraphs: string[];
+  scriptureLinks: string[];
+  invitationQuestion: string;
+  nextBranches: string[];
+}
+
 export interface DeepDiveContext {
   storyId: string;
   /** Expanded multi-paragraph readings appended per age tier for Teens & Adults */
@@ -160,6 +198,9 @@ export interface DeepDiveContext {
   crossReferences: { reference: string; connection: string }[];
   secondaryDiagramKind: 'diagram-covenant-timeline' | 'diagram-literary-structure';
   secondaryDiagramNote: string;
+  scholarlySources: ScholarlySource[];
+  openEndedPrompt: OpenEndedPrompt;
+  rabbitTrailStarters: string[];
 }
 
 export type TopicCategory =
@@ -193,6 +234,9 @@ export interface GuidedTopic {
   keyTerms: KeyTermNote[];
   checkQuestion: StoryQuizQuestion;
   relatedStoryIds: string[];
+  scholarlySources: ScholarlySource[];
+  openEndedPrompt: OpenEndedPrompt;
+  rabbitTrailStarters: string[];
 }
 
 export interface ChildProfile {
@@ -216,6 +260,7 @@ export interface ChildProfile {
   longestStreak: number;
   lastActiveDate: string; // YYYY-MM-DD
   activityLog: ActivityLogEntry[];
+  reflectionThreads?: Record<string, ReflectionTurn[]>;
 }
 
 export interface AppPersistedState {

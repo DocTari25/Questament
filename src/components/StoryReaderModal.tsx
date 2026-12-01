@@ -24,9 +24,11 @@ import {
   BadgeDefinition,
   BibleStory,
   ChildProfile,
+  ReflectionTurn,
   TranslationCode,
 } from '../types/quest';
 import { soundEngine } from '../utils/soundEngine';
+import { AdultReflectionStudio } from './AdultReflectionStudio';
 import { DeepDivePanel } from './DeepDivePanel';
 import { StoryArtwork } from './StorySvgArt';
 
@@ -47,6 +49,7 @@ interface StoryReaderModalProps {
     streakIncreased: boolean;
   };
   onOpenMemoryForStory: (storyId: string) => void;
+  onSaveReflectionTurns: (contextKey: string, turns: ReflectionTurn[]) => void;
 }
 
 export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
@@ -58,6 +61,7 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
   onTranslationUsed,
   onCompleteStory,
   onOpenMemoryForStory,
+  onSaveReflectionTurns,
 }) => {
   const [sceneIndex, setSceneIndex] = useState(0);
   const [stage, setStage] = useState<'reading' | 'quiz' | 'celebrate'>('reading');
@@ -255,7 +259,7 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="story-modal-title"
-      className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-stone-900/65 flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
     >
       <div className="w-full max-w-5xl rounded-3xl bg-[#FAF7F0] border border-[#DFD7C8] shadow-2xl overflow-hidden my-auto">
         {/* Top Modal Header */}
@@ -558,11 +562,27 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
             </div>
 
             {deepStudy && isDeepTier && (
-              <div className="lg:col-span-12">
+              <div className="lg:col-span-12 space-y-6">
                 <DeepDivePanel
                   context={deepStudy}
+                  originTitle={story.title}
+                  bookReference={story.bookReference}
+                  studyLevelLabel={`${ageMeta.label} (${ageMeta.ageRange})`}
                   defaultOpen={child.ageGroup.startsWith('adult-')}
                 />
+                {child.ageGroup.startsWith('adult-') && (
+                  <AdultReflectionStudio
+                    contextKey={`story:${story.id}`}
+                    contextTitle={story.title}
+                    bookReference={story.bookReference}
+                    learnerName={child.name}
+                    studyLevelLabel={`${ageMeta.label} (${ageMeta.ageRange})`}
+                    prompt={deepStudy.openEndedPrompt}
+                    scholarlySources={deepStudy.scholarlySources}
+                    savedTurns={child.reflectionThreads?.[`story:${story.id}`]}
+                    onSaveTurns={onSaveReflectionTurns}
+                  />
+                )}
               </div>
             )}
           </div>

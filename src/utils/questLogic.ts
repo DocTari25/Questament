@@ -742,6 +742,20 @@ export function recordTopicCompletion(
   };
 }
 
+export function saveReflectionThread(
+  profile: ChildProfile,
+  contextKey: string,
+  turns: import('../types/quest').ReflectionTurn[]
+): ChildProfile {
+  return {
+    ...profile,
+    reflectionThreads: {
+      ...(profile.reflectionThreads ?? {}),
+      [contextKey]: turns.slice(-20),
+    },
+  };
+}
+
 function hydrateProfile(raw: ChildProfile): ChildProfile {
   return {
     ...raw,
@@ -750,6 +764,7 @@ function hydrateProfile(raw: ChildProfile): ChildProfile {
     lastActiveDate: raw.lastActiveDate ?? '',
     completedTopicIds: raw.completedTopicIds ?? [],
     preferredStartStepId: raw.preferredStartStepId,
+    reflectionThreads: raw.reflectionThreads ?? {},
   };
 }
 

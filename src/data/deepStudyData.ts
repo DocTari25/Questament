@@ -172,6 +172,34 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
     secondaryDiagramKind: 'diagram-literary-structure',
     secondaryDiagramNote:
       'Genesis 1 pairs Days 1–3 (forming realms: light, sky/sea, dry land) directly with Days 4–6 (filling realms: luminaries, birds/fish, animals & humanity), climaxing in Day 7 Sabbath rest.',
+    scholarlySources: [
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Gordon J. Wenham, Genesis 1–15 (Word Biblical Commentary, Vol. 1)',
+        keyInsight: 'Demonstrates the symmetrical 3+3 literary architecture and liturgical refrain framing Genesis 1 as a cosmic sanctuary.',
+      },
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'John H. Walton, The Lost World of Genesis One (IVP Academic)',
+        keyInsight: 'Analyzes Ancient Near Eastern functional ontology, showing how Day 7 divine rest inaugurates the cosmos as sacred temple space.',
+      },
+      {
+        sourceType: 'Peer-Reviewed Journal',
+        citation: 'J. Richard Middleton / Vetus Testamentum & JBL Studies on Tselem Elohim',
+        keyInsight: 'Establishes that Ancient Near Eastern "image of god" royal ideology is democratized in Genesis 1:26–28 across all humanity.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Believe?',
+      scholarlyFocus: 'Imago Dei, Ancient Near Eastern Polemic & Sabbath Rest (Gen 1:1–2:3)',
+      promptText:
+        'Genesis 1 democratizes royal dignity ("image of God") to every human being rather than one emperor, and ends with Sabbath rest rather than nonstop productivity. Where in daily life do you find it hardest to honor equal human worth—and how does seeing creation as God’s ordered sanctuary challenge your habits and convictions?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore how Genesis 1 directly challenged Babylonian creation myths like Enuma Elish?',
+      'Would you like to learn more about what "Image of God" (tselem Elohim) meant to ancient Near Eastern kings and Israelites?',
+      'Would you like to explore how John 1:1–5 and Colossians 1 echo Genesis 1 to describe Jesus?',
+    ],
   },
   'noahs-ark': {
     storyId: 'noahs-ark',
@@ -260,6 +288,34 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
     secondaryDiagramKind: 'diagram-literary-structure',
     secondaryDiagramNote:
       'Genesis 6–9 forms a symmetrical chiasm: rising waters and 150 days climb directly toward the central turning point in Genesis 8:1 ("God remembered Noah"), then mirror downward toward dry land and covenant.',
+    scholarlySources: [
+      {
+        sourceType: 'Peer-Reviewed Journal',
+        citation: 'Bernhard W. Anderson, "From Analysis to Synthesis: The Interpretation of Genesis 1–11," Journal of Biblical Literature',
+        keyInsight: 'Maps the concentric chiastic structure pivoting at Genesis 8:1 ("God remembered Noah") as covenant reversal.',
+      },
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Kenneth A. Mathews, Genesis 1–11:26 (New American Commentary)',
+        keyInsight: 'Contrasts Genesis’s ethical judgment against human hamas (violence) with Mesopotamian Gilgamesh XI and Atrahasis.',
+      },
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'R.W.L. Moberly, The Theology of the Book of Genesis (Cambridge University Press)',
+        keyInsight: 'Explores how Genesis 9:8–17 grounds universal preservation ("every living creature") in divine restraint rather than human moral perfection.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Think?',
+      scholarlyFocus: 'Judgment Against Hamas, Divine Remembrance & Unconditional Covenant (Gen 6–9)',
+      promptText:
+        'Genesis 9:13 depicts God hanging His war bow in the clouds even though human hearts remain flawed (Gen 8:21), establishing a covenant with every living creature. How do you hold God’s seriousness about violence (hamas) together with His patient common grace and commitment to preserve creation?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore the Hebrew word tebah—and why only Noah’s ark and Moses’ reed basket share that exact word?',
+      'Would you like to learn more about how Genesis 6–9 differs morally and theologically from the Mesopotamian Gilgamesh flood tablet?',
+      'Would you like to explore the warrior’s bow (qeshet) symbolism in Genesis 9:13 and Ezekiel 1:28?',
+    ],
   },
   'david-shepherd': {
     storyId: 'david-shepherd',
@@ -348,6 +404,34 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
     secondaryDiagramKind: 'diagram-covenant-timeline',
     secondaryDiagramNote:
       'Placed in the Era of the Kingdom of David (c. 1000 BCE), David’s victory establishes faithful shepherd-kingship in Israel’s covenant timeline leading forward to the Messiah.',
+    scholarlySources: [
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'David Toshio Tsumura, The First Book of Samuel (NICOT, Eerdmans)',
+        keyInsight: 'Examines Iron Age Shephelah topography, sling ballistics, and the theological contrast between Saul’s stature and David’s faith.',
+      },
+      {
+        sourceType: 'Peer-Reviewed Journal',
+        citation: 'Emanuel Tov / Dead Sea Scrolls Studies on 4QSam^a and LXX vs. MT 1 Samuel 17',
+        keyInsight: 'Documents the textual relationship between the shorter Qumran/Septuagint tradition and the canonical Masoretic narrative.',
+      },
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'Robert Alter, The David Story: A Translation with Commentary (Norton)',
+        keyInsight: 'Illuminates Hebrew narrative artistry—how David’s refusal of Saul’s royal armor signals the transfer of Israel’s kingship.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Think?',
+      scholarlyFocus: 'Rejection of Borrowed Armor & Theology of Heart vs. Appearance (1 Sam 16–17; Ps 23)',
+      promptText:
+        'David takes off Saul’s bronze armor because he had not tested it, stepping forward with conviction shaped in private obedience while the LORD looks on the heart (1 Sam 16:7). Where might you be leaning on borrowed status or external approval instead of quiet faithfulness, and what does true courage look like when odds feel stacked against you?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore the strategic geography of the Valley of Elah in the Judean Shephelah?',
+      'Would you like to learn more about Dead Sea Scrolls (4QSam^a) and Septuagint manuscript nuances in 1 Samuel 17?',
+      'Would you like to explore how ancient Near Eastern "shepherd-king" imagery links David, Psalm 23, and Jesus?',
+    ],
   },
   'daniel-lions': {
     storyId: 'daniel-lions',
@@ -442,6 +526,34 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
     secondaryDiagramKind: 'diagram-literary-structure',
     secondaryDiagramNote:
       'Daniel 2–7 forms an Aramaic chiasm: Chapters 2 & 7 reveal God’s eternal kingdom, Chapters 3 & 6 test exilic faithfulness (furnace & lions), and Chapters 4 & 5 humble proud emperors.',
+    scholarlySources: [
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'John J. Collins, Daniel: A Commentary on the Book of Daniel (Hermeneia)',
+        keyInsight: 'Analyzes Daniel 2–7’s bilingual Aramaic chiastic framework and Second Temple diaspora court-contest genre.',
+      },
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Carol A. Newsom, Daniel: A Commentary (Old Testament Library)',
+        keyInsight: 'Explores how daily liturgical discipline and civic integrity construct moral resilience inside pluralistic empires.',
+      },
+      {
+        sourceType: 'Peer-Reviewed Journal',
+        citation: 'Vetus Testamentum & Bulletin for Biblical Research Studies on Daniel 6',
+        keyInsight: 'Traces the intertextual link between Daniel 6:10 (praying toward Jerusalem) and Solomon’s exilic prayer in 1 Kings 8:46–50.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Believe?',
+      scholarlyFocus: 'Civic Excellence, Conscience & Habitual Prayer Under Pressure (Dan 6)',
+      promptText:
+        'Daniel served a foreign empire with zero corruption (6:4) and prayed "as he had done previously" even after a royal ban passed. Where do you draw the line between faithful civic participation and compromised conscience—and what daily habits currently form your convictions before crisis hits?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore why Daniel 2:4b–7:28 was written in imperial Aramaic rather than Hebrew?',
+      'Would you like to learn more about how praying toward Jerusalem connects Daniel 6:10 to Solomon’s temple prayer in 1 Kings 8?',
+      'Would you like to explore the concentric mirror structure linking Daniel 3 (fiery furnace) and Daniel 6 (lions’ den)?',
+    ],
   },
   'good-shepherd': {
     storyId: 'good-shepherd',
@@ -530,6 +642,34 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
     secondaryDiagramKind: 'diagram-covenant-timeline',
     secondaryDiagramNote:
       'Tracing the Shepherd thread from David’s pastures (c. 1000 BCE) through Ezekiel’s promise (6th century BCE) to Jesus in 1st-century Judea fulfills Israel’s covenant hope.',
+    scholarlySources: [
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Craig S. Keener, The Gospel of John: A Commentary (Baker Academic)',
+        keyInsight: 'Documents 1st-century Judean pastoral practices, Ezekiel 34’s background, and the civic setting of Solomon’s Colonnade in John 10.',
+      },
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'Kenneth E. Bailey, Jesus Through Middle Eastern Eyes (IVP Academic)',
+        keyInsight: 'Illuminates Luke 15’s joyful restoration motif and the costly burden of carrying an exhausted sheep home.',
+      },
+      {
+        sourceType: 'Peer-Reviewed Journal',
+        citation: 'Richard Bauckham / New Testament Studies on Johannine "I Am" Christology',
+        keyInsight: 'Shows how John 10:11–18 identifies Jesus directly with YHWH’s own self-seeking promise in Ezekiel 34:11–16.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'How would you Feel?',
+      scholarlyFocus: 'Seeking the Outsider & Voluntary Self-Giving vs. Hired Convenience (Luke 15; John 10)',
+      promptText:
+        'In Luke 15, religious insiders resented whom Jesus welcomed at the table, while John 10 contrasts a loving Shepherd with a hired hand who flees danger. If you had been listening in Solomon’s Colonnade or at that meal, how would you have felt toward Jesus’ boundary-crossing welcome—and which impulse tempts you more today, critical distance or hurried convenience?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore how Ezekiel 34’s rebuke of Israel’s corrupt leaders sets up John 10’s "I am the good shepherd"?',
+      'Would you like to learn more about 1st-century Judean stone sheepfolds and how shepherds separated flocks by voice?',
+      'Would you like to explore why Jesus mentions "other sheep that are not of this fold" in John 10:16?',
+    ],
   },
   'calms-storm': {
     storyId: 'calms-storm',
@@ -624,6 +764,34 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
     secondaryDiagramKind: 'diagram-literary-structure',
     secondaryDiagramNote:
       'Mark 4:35–41 moves through three rising "great" moments: a great windstorm → a great calm → a great awe asking "Who then is this?"',
+    scholarlySources: [
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'R.T. France, The Gospel of Mark (NIGTC, Eerdmans)',
+        keyInsight: 'Analyzes Mark’s threefold megas crescendo and the Septuagint echoes of Psalm 107:23–30 in Jesus’ rebuke of wind and sea.',
+      },
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Joel Marcus, Mark 1–8 (Anchor Yale Bible Commentary)',
+        keyInsight: 'Details Second Temple Jewish cosmology where mastery over chaotic waters signifies God’s exclusive cosmic sovereignty.',
+      },
+      {
+        sourceType: 'Peer-Reviewed Journal',
+        citation: 'Shelley Wachsmann, "The Sea of Galilee Boat," Biblical Archaeology Review / Israel Exploration Journal',
+        keyInsight: 'Presents archaeological evidence from the 1986 Ginosar 1st-century hull matching Mark 4’s crew capacity and stern deck.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'How would you Feel?',
+      scholarlyFocus: 'Fear vs. Reverent Awe & Christological Identity in Chaos (Mark 4:35–41)',
+      promptText:
+        'Even after the waves went completely glassy, Mark notes the disciples were "filled with great fear" and asked, "Who then is this?" How would you feel sitting in that soaked boat—and what happens inside your trust when God seems asleep during an ongoing storm in your own life?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore the 1986 archaeological discovery of the 1st-century Sea of Galilee fishing boat?',
+      'Would you like to learn more about how Mark 4:35–41 echoes Psalm 107:23–30 and contrasts with Jonah 1?',
+      'Would you like to explore why the Sea of Galilee sits 700 feet below sea level and triggers sudden violent squalls?',
+    ],
   },
   'good-samaritan': {
     storyId: 'good-samaritan',
@@ -718,6 +886,34 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
     secondaryDiagramKind: 'diagram-literary-structure',
     secondaryDiagramNote:
       'Luke 10:25–37 pivots from a defensive legal question ("Who is my neighbor?") to an active commission ("Go and do likewise").',
+    scholarlySources: [
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'Amy-Jill Levine, Short Stories by Jesus (HarperOne) & Jewish Annotated New Testament',
+        keyInsight: 'Recovers the 1st-century shock of pairing Judean temple insiders with a Samaritan, challenging sanitized modern readings.',
+      },
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Joel B. Green, The Gospel of Luke (NICNT, Eerdmans)',
+        keyInsight: 'Traces how purity boundaries (Leviticus 21; Numbers 19) clash with visceral compassion (esplagchnisthe) in Luke’s Travel Narrative.',
+      },
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'Esau McCaulley, Reading While Black (IVP Academic) & Kenneth Bailey, Through Peasant Eyes',
+        keyInsight: 'Connects 1st-century Judean economic realities (innkeeper credit vs. debt bondage) with contemporary Christian ethics of neighbor-love and justice.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Think?',
+      scholarlyFocus: 'Purity Boundaries, Ethnic Prejudice & Neighbor-Making Mercy (Luke 10:25–37)',
+      promptText:
+        'The priest and Levite likely had defensible religious or safety reasons not to stop on the Jericho Road, yet Jesus turns "Who is my neighbor?" into "Which one proved to be a neighbor?" What respectable excuses keep people from crossing the road today—and who feels hardest for you to serve concretely?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore the historical hostility between Judea and Samaria going back to the Assyrian exile and Mount Gerizim?',
+      'Would you like to learn more about Torah ritual purity rules (Leviticus 21; Numbers 19) on the Jericho commute?',
+      'Would you like to explore why "two denarii" plus an open promise protected the injured traveler from debt slavery?',
+    ],
   },
   'saved-by-grace': {
     storyId: 'saved-by-grace',
@@ -806,6 +1002,34 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
     secondaryDiagramKind: 'diagram-covenant-timeline',
     secondaryDiagramNote:
       'In the Early Church Epistles era (c. 60–62 CE), Paul unpacks how Israel’s promises in the Old Testament blossom into one multi-ethnic family saved by grace.',
+    scholarlySources: [
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Lynn H. Cohick, The Letter to the Ephesians (NICNT, Eerdmans)',
+        keyInsight: 'Details Roman Ephesian civic culture, P46 manuscript evidence, and how Ephesians 2 unites vertical grace with horizontal multi-ethnic reconciliation.',
+      },
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Frank Thielman, Ephesians (BECNT) & Clinton E. Arnold, Ephesians (ZECNT)',
+        keyInsight: 'Traces Paul’s adaptation of Isaiah 59:17’s divine warrior armor alongside 1st-century Praetorian guard imagery.',
+      },
+      {
+        sourceType: 'Peer-Reviewed Journal',
+        citation: 'Michael J. Gorman / New Testament Studies on Pauline New Creation & Cruciformity',
+        keyInsight: 'Demonstrates how Ephesians 2:10 (poiema) bridges unearned justification with Spirit-empowered ethical transformation.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Believe?',
+      scholarlyFocus: 'Gift vs. Boasting, Multi-Ethnic Reconciliation & Spiritual Resilience (Eph 2 & 6)',
+      promptText:
+        'Ephesians 2:8–9 eliminates self-boasting ("by grace... not a result of works"), while 2:10 calls believers God’s poiema "created for good works" and 2:14 tears down ethnic dividing walls. Which temptation pulls harder at you—trying to earn acceptance through performance, or keeping grace private rather than letting it reconcile real relationships?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore the Jerusalem Temple balustrade inscription behind Paul’s "dividing wall of hostility" in Ephesians 2:14?',
+      'Would you like to learn more about how Ephesians 6’s armor quotes Isaiah 59:17 and Isaiah 11 rather than just copying Roman gear?',
+      'Would you like to explore why early manuscripts like P46 and Sinaiticus suggest Ephesians circulated across Asia Minor?',
+    ],
   },
 };
 
@@ -908,6 +1132,29 @@ export const GUIDED_TOPICS: GuidedTopic[] = [
       explanation: 'Ephesians 2:8–10 teaches salvation is God’s free gift—not earned by works—while also recreating us specifically for a life of good works.',
     },
     relatedStoryIds: ['saved-by-grace', 'good-samaritan'],
+    scholarlySources: [
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Lynn H. Cohick, The Letter to the Ephesians (NICNT)',
+        keyInsight: 'Clarifies how Paul’s neuter pronoun touto encompasses both grace and faith as God’s unmerited gift in Ephesians 2:8.',
+      },
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'N.T. Wright, Paul and the Faithfulness of God & Justification Studies',
+        keyInsight: 'Unpacks how justification by faith removes ethnic and moral boasting while creating a transformed covenant family.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Believe?',
+      scholarlyFocus: 'Unearned Grace (Charis) vs. Moral Accounting (Eph 2:8–10)',
+      promptText:
+        'If acceptance before God is genuinely a gift (charis) rather than a wage, why do so many believers still live under anxious performance pressure—and how do you reconcile Paul’s "not a result of works" (Eph 2:9) with "created in Christ Jesus for good works" (2:10)?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore how Paul’s word poiema ("workmanship/poem") links salvation back to Genesis 1’s creation language?',
+      'Would you like to learn more about how Ephesians 2:8–10 and James 2:14–26 complement rather than contradict each other?',
+      'Would you like to explore what first-century Ephesus’s patron-client economy makes Paul’s "gift" language mean?',
+    ],
   },
   {
     id: 'topic-anxiety-courage',
@@ -1007,6 +1254,29 @@ export const GUIDED_TOPICS: GuidedTopic[] = [
       explanation: 'Psalm 56:3 says "When I am afraid, I put my trust in you"—treating trust as a choice made inside real fear.',
     },
     relatedStoryIds: ['calms-storm', 'daniel-lions', 'david-shepherd'],
+    scholarlySources: [
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'John Goldingay, Psalms 42–89 (Baker Commentary on the Old Testament)',
+        keyInsight: 'Shows how lament psalms like Psalm 56 validate honest emotional fear as part of faithful covenant dialogue.',
+      },
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Gordon D. Fee, Paul’s Letter to the Philippians (NICNT)',
+        keyInsight: 'Explains the Roman military metaphor behind phroureo ("garrison/guard") in Philippians 4:7 written from prison.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'How would you Feel?',
+      scholarlyFocus: 'Honest Lament & Trust Inside Unresolved Anxiety (Ps 56:3; Mark 4; Phil 4:6–7)',
+      promptText:
+        'Psalm 56 says "When I am afraid, I put my trust in you"—not "If I am strong, I never fear"—and Paul writes Philippians 4:6–7 chained to Roman prison guards. How would you feel bringing unfiltered anxiety to God like David did, instead of pretending calm, and what keeps your heart guarded under real stress?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore the superscription of Psalm 56—set when David was hiding in Gath, Goliath’s hometown?',
+      'Would you like to learn more about the Greek military metaphor phroureo ("guard/garrison") in Philippians 4:7?',
+      'Would you like to explore how nearly a third of the Psalms are honest laments rather than cheerful praise songs?',
+    ],
   },
   {
     id: 'topic-how-bible-came-together',
@@ -1092,6 +1362,29 @@ export const GUIDED_TOPICS: GuidedTopic[] = [
       explanation: 'Comparing formal translations (NASB, ESV, NRSVUe) with mediating (NIV) and idiomatic (MSG) renderings helps illuminate original Hebrew and Greek nuances.',
     },
     relatedStoryIds: ['creation-garden', 'saved-by-grace'],
+    scholarlySources: [
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'Emanuel Tov, Textual Criticism of the Hebrew Bible (Fortress Press)',
+        keyInsight: 'Synthesizes Qumran Dead Sea Scrolls, Masoretic Text, and Septuagint witnesses for Old Testament textual history.',
+      },
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'Bruce M. Metzger & Bart D. Ehrman, The Text of the New Testament (Oxford University Press)',
+        keyInsight: 'Documents Greek papyri (P46, P52), uncial codices (Sinaiticus, Vaticanus), and the science of textual transmission.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Think?',
+      scholarlyFocus: 'Manuscript Preservation, Canon Formation & Translation Philosophy (Luke 1:1–4; 2 Tim 3:16)',
+      promptText:
+        'Knowing Scripture traveled through thousands of hand-copied Hebrew, Aramaic, and Greek manuscripts rather than arriving pre-printed in English, how does that shape your confidence when reading the Bible—and why can comparing NASB, ESV, NRSVUe, NIV, and MSG deepen rather than unsettle mature study?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore how the 1947 Dead Sea Scrolls discovery at Qumran tested a thousand years of Old Testament copying?',
+      'Would you like to learn more about why Luke 1:1–4 describes interviewing eyewitnesses and researching earlier written accounts?',
+      'Would you like to explore why Genesis 1:1 reads "In the beginning..." in ESV/NIV yet "When God began to create..." in NRSVUe?',
+    ],
   },
   {
     id: 'topic-neighbor-justice',
@@ -1182,6 +1475,29 @@ export const GUIDED_TOPICS: GuidedTopic[] = [
       explanation: 'Jesus shifted the focus from "Who qualifies as my neighbor?" to "Go and act as a merciful neighbor to whoever needs help."',
     },
     relatedStoryIds: ['good-samaritan', 'good-shepherd'],
+    scholarlySources: [
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'Amy-Jill Levine, Short Stories by Jesus (HarperOne)',
+        keyInsight: 'Contextualizes 1st-century Jewish-Samaritan antagonism so modern readers feel the parable’s original ethical disruption.',
+      },
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'Esau McCaulley, Reading While Black (IVP Academic)',
+        keyInsight: 'Examines how biblical neighbor-love and Micah 6:8 justice speak directly to racial, social, and economic exclusion.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Think?',
+      scholarlyFocus: 'Boundary-Breaking Compassion & Social Ethics (Luke 10:25–37; Lev 19:18, 33–34)',
+      promptText:
+        'Luke 10 pairs the Shema (loving God completely) with Leviticus 19’s command to love neighbor and resident foreigner alike. What separates feeling sympathetic from a distance from becoming a neighbor whose compassion costs time, comfort, or social standing?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore how Leviticus 19:33–34 extends neighbor-love explicitly to immigrants and outsiders?',
+      'Would you like to learn more about how Micah 6:8 ("do justice, love mercy, walk humbly") weaves into Jesus’ teaching?',
+      'Would you like to explore how 2nd- and 3rd-century urban plagues tested early Christian neighbor-love in Roman cities?',
+    ],
   },
   {
     id: 'topic-covenant-promises',
@@ -1266,6 +1582,29 @@ export const GUIDED_TOPICS: GuidedTopic[] = [
       explanation: 'Covenants form the continuous backbone of Scripture, advancing God’s redemptive promise from Genesis through Jesus Christ.',
     },
     relatedStoryIds: ['noahs-ark', 'david-goliath', 'armor-of-grace'],
+    scholarlySources: [
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'Sandra L. Richter, The Epic of Eden (IVP Academic)',
+        keyInsight: 'Maps Ancient Near Eastern suzerain-vassal and royal-grant treaty structures across Noah, Abraham, Sinai, David, and Christ.',
+      },
+      {
+        sourceType: 'Peer-Reviewed Journal',
+        citation: 'Richard B. Hays / Journal of Biblical Literature Studies on New Covenant Fulfillment',
+        keyInsight: 'Traces how Jeremiah 31 and Isaiah 54 anchor New Testament confidence in God’s irrevocable covenant fidelity.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Believe?',
+      scholarlyFocus: 'Unconditional Royal Grants vs. Conditional Covenants Across Scripture (Gen 9; Gen 15; Jer 31)',
+      promptText:
+        'Biblical covenants are lifelong bonds of loyalty—not consumer contracts with exit clauses—and in Genesis 15 God alone walks between the severed pieces, absorbing the oath Himself. How does grounding hope in God’s covenant character reshape how you respond when trust is strained or human promises fail?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore the ancient Near Eastern treaty ceremony behind Genesis 15’s smoking firepot and flaming torch?',
+      'Would you like to learn more about the contrast between Sinai’s conditional treaty and Jeremiah 31’s "law written on the heart"?',
+      'Would you like to explore how 2 Samuel 7’s promise to David connects to Jesus in Luke 1 and Luke 22:20?',
+    ],
   },
   {
     id: 'topic-creation-human-dignity',
@@ -1348,6 +1687,29 @@ export const GUIDED_TOPICS: GuidedTopic[] = [
       explanation: 'Genesis 1:27–28 gives every man and woman shared dignity as God’s image-bearers and stewards of a "very good" world.',
     },
     relatedStoryIds: ['creation-garden'],
+    scholarlySources: [
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'John H. Walton, The Lost World of Genesis One & Genesis (NIVAC)',
+        keyInsight: 'Distinguishes ancient cosmic-temple functional questions ("Who and Why") from modern material-mechanism questions.',
+      },
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Gordon J. Wenham, Genesis 1–15 (Word Biblical Commentary)',
+        keyInsight: 'Clarifies how radah ("rule") and Genesis 2:15 ("work and keep") define human dominion as priestly-royal caretaking, not exploitation.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Think?',
+      scholarlyFocus: 'Ancient Near Eastern Cosmology, Science Dialogue & Human Dignity (Gen 1–2; Ps 8)',
+      promptText:
+        'If Genesis 1 addresses Who created the cosmos and Why all humanity carries royal dignity rather than acting as a modern physics manual, which unnecessary conflicts fall away—and what deeper moral claims about human equality and creation care become harder to ignore?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore how early church thinkers like Augustine of Hippo read Genesis 1 long before Darwin?',
+      'Would you like to learn more about the Hebrew verbs "work" (abad) and "keep" (shamar) in Genesis 2:15’s caretaking mandate?',
+      'Would you like to explore how Psalm 104 turns Genesis 1’s six creation days into worship poetry about animals and oceans?',
+    ],
   },
   {
     id: 'topic-prayer-pressure',
@@ -1433,6 +1795,29 @@ export const GUIDED_TOPICS: GuidedTopic[] = [
       explanation: 'Daniel’s steady habit of praying three times daily long before the crisis equipped him to stand firm without panic.',
     },
     relatedStoryIds: ['daniel-lions', 'david-goliath'],
+    scholarlySources: [
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Carol A. Newsom, Daniel: A Commentary (Old Testament Library)',
+        keyInsight: 'Examines exilic liturgical habits in Daniel 6:10 as a form of peaceful spiritual resistance inside imperial power.',
+      },
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Tremper Longman III, Daniel (NIV Application Commentary)',
+        keyInsight: 'Connects Daniel’s public integrity (6:4) and three-times-daily prayer with Christian ethics in pluralistic workplaces.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Think?',
+      scholarlyFocus: 'Formative Habits Before Crisis & Nonviolent Fidelity (Dan 6:4–10; Luke 5:16)',
+      promptText:
+        'Daniel gave thanks by his window "as he had done previously" on the very day a death decree passed, and Luke 5:16 notes Jesus regularly withdrew to quiet places to pray. What daily rhythms actually anchor your inner life before pressure hits, and where does modern busyness quietly crowd them out?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore how fixed-hour prayer (morning, noon, evening) developed from Psalms and Daniel into the early church?',
+      'Would you like to learn more about Luke’s pattern of Jesus withdrawing to "desolate places" right before major decisions?',
+      'Would you like to explore why Daniel began with thanksgiving (hodah) even before petitioning for rescue?',
+    ],
   },
   {
     id: 'topic-good-shepherd-leadership',
@@ -1511,6 +1896,29 @@ export const GUIDED_TOPICS: GuidedTopic[] = [
       explanation: 'Jesus stresses personal, sacrificial love—willingly giving His life rather than abandoning the flock under threat.',
     },
     relatedStoryIds: ['good-shepherd', 'david-goliath'],
+    scholarlySources: [
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Craig S. Keener, The Gospel of John: A Commentary (Baker Academic)',
+        keyInsight: 'Establishes the Old Testament shepherd-king backdrop (Ezekiel 34; Psalm 23) behind John 10:11–18.',
+      },
+      {
+        sourceType: 'Academic Commentary',
+        citation: 'Karen H. Jobes, 1 Peter (Baker Exegetical Commentary on the New Testament)',
+        keyInsight: 'Applies Jesus’ "Chief Shepherd" self-giving model to humble, non-domineering servant leadership in 1 Peter 5:1–4.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Believe?',
+      scholarlyFocus: 'Cruciform Leadership vs. Domineering Authority (Ezek 34; John 10; 1 Pet 5)',
+      promptText:
+        'Compare Ezekiel 34’s critique of self-feeding leaders with John 10 and 1 Peter 5:2–4 ("not domineering over those in your charge"). In the spaces where you hold influence—family, work, church, or community—what would leading like an owner-shepherd rather than a hired hand actually cost you?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore how Moses, David, and Amos all moved directly from literal shepherding into spiritual leadership?',
+      'Would you like to learn more about Mark 10:42–45 where Jesus turns Roman power hierarchies upside down?',
+      'Would you like to explore the mutual-knowledge wording of John 10:14–15 ("just as the Father knows me")?',
+    ],
   },
   {
     id: 'topic-reading-genres',
@@ -1591,5 +1999,28 @@ export const GUIDED_TOPICS: GuidedTopic[] = [
       explanation: 'Recognizing genre prevents misreading poetic imagery, wisdom proverbs, or situational epistles out of context.',
     },
     relatedStoryIds: ['good-samaritan', 'armor-of-grace', 'creation-garden'],
+    scholarlySources: [
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'Gordon D. Fee & Douglas Stuart, How to Read the Bible for All Its Worth (Zondervan Academic)',
+        keyInsight: 'Articulates standard grammatical-historical hermeneutics across Narrative, Poetry, Wisdom, Parables, and Epistles.',
+      },
+      {
+        sourceType: 'Contemporary Scholarship',
+        citation: 'Kevin J. Vanhoozer, Is There a Meaning in This Text? & Robert Alter, The Art of Biblical Poetry',
+        keyInsight: 'Demonstrates how honoring Hebrew parallelism and authorial communicative intent prevents flattening Scripture into proof-texts.',
+      },
+    ],
+    openEndedPrompt: {
+      headingQuestion: 'What do you Think?',
+      scholarlyFocus: 'Literary Genre, Authorial Intent & Honest Self-Scrutiny (2 Tim 2:15)',
+      promptText:
+        'It is surprisingly easy to hunt for isolated proof-texts that confirm what we already prefer instead of reading whole chapters within their literary genre and setting. When have you seen a passage come alive—or challenge an old assumption—once you read its surrounding context and genre?',
+    },
+    rabbitTrailStarters: [
+      'Would you like to explore how Hebrew poetry’s "parallelism" (echoing and sharpening two half-lines) shapes the Psalms?',
+      'Would you like to learn more about how Proverbs teach general wisdom patterns rather than mechanical guarantees?',
+      'Would you like to explore Paul’s indicative-to-imperative "Therefore" structure in Romans 12:1 and Ephesians 4:1?',
+    ],
   },
 ];

@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Compass,
   Flame,
+  GraduationCap,
   History,
   Languages,
   Music,
@@ -17,15 +18,18 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { resolveDeepStudyKey } from '../data/deepStudyData';
+import { isDeepStudyTier, resolveDeepStudyKey } from '../data/deepStudyData';
 import { AGE_GROUPS, BIBLE_STORIES, TRANSLATIONS } from '../data/scriptureData';
 import {
   BadgeDefinition,
   ChildProfile,
   GuidedTopic,
+  ReflectionTurn,
   TranslationCode,
 } from '../types/quest';
 import { soundEngine } from '../utils/soundEngine';
+import { AdultReflectionStudio } from './AdultReflectionStudio';
+import { RabbitTrailExplorer } from './RabbitTrailExplorer';
 import { StudyDiagramVisual } from './StudyDiagramVisual';
 
 interface GuidedTopicLessonModalProps {
@@ -45,6 +49,7 @@ interface GuidedTopicLessonModalProps {
     streakIncreased: boolean;
   };
   onOpenRelatedStory: (storyId: string) => void;
+  onSaveReflectionTurns: (contextKey: string, turns: ReflectionTurn[]) => void;
 }
 
 export const GuidedTopicLessonModal: React.FC<GuidedTopicLessonModalProps> = ({
@@ -56,6 +61,7 @@ export const GuidedTopicLessonModal: React.FC<GuidedTopicLessonModalProps> = ({
   onTranslationUsed,
   onCompleteTopic,
   onOpenRelatedStory,
+  onSaveReflectionTurns,
 }) => {
   const [stageIndex, setStageIndex] = useState(0);
   const [viewMode, setViewMode] = useState<'stages' | 'check' | 'celebrate'>('stages');
@@ -209,7 +215,7 @@ export const GuidedTopicLessonModal: React.FC<GuidedTopicLessonModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="topic-modal-title"
-      className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-stone-900/65 flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
     >
       <div className="w-full max-w-5xl rounded-3xl bg-[#FAF7F0] border border-[#DFD7C8] shadow-2xl overflow-hidden my-auto">
         {/* Modal Header */}
@@ -476,6 +482,28 @@ export const GuidedTopicLessonModal: React.FC<GuidedTopicLessonModalProps> = ({
                   </div>
                 </div>
 
+                {/* Scholarly Commentaries & Peer-Reviewed Sources */}
+                <div className="rounded-2xl border border-[#E6DFD3] bg-white p-5 space-y-3">
+                  <p className="text-xs font-semibold text-stone-500 inline-flex items-center gap-1.5">
+                    <GraduationCap className="w-4 h-4 text-blue-700" aria-hidden="true" />
+                    <span>Scholarly Commentaries &amp; Peer-Reviewed Research</span>
+                  </p>
+                  <div className="space-y-2.5">
+                    {topic.scholarlySources.map((src) => (
+                      <div
+                        key={src.citation}
+                        className="rounded-xl border border-[#EFEAE0] bg-[#FAF7F0] p-3 space-y-1"
+                      >
+                        <p className="text-[11px] font-mono font-semibold text-blue-800">
+                          {src.sourceType}
+                        </p>
+                        <p className="text-xs font-bold text-stone-900">{src.citation}</p>
+                        <p className="text-xs text-stone-700 leading-relaxed">{src.keyInsight}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
                 {/* Stage Controls */}
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <button
@@ -502,6 +530,31 @@ export const GuidedTopicLessonModal: React.FC<GuidedTopicLessonModalProps> = ({
                 </div>
               </div>
             </div>
+
+            {isDeepStudyTier(child.ageGroup) && (
+              <RabbitTrailExplorer
+                contextKey={`topic:${topic.id}`}
+                originTitle={topic.title}
+                bookReference={topic.anchorVerseRef}
+                studyLevelLabel={`${ageMeta.label} (${ageMeta.ageRange})`}
+                scholarlySources={topic.scholarlySources}
+                starterBranches={topic.rabbitTrailStarters}
+              />
+            )}
+
+            {child.ageGroup.startsWith('adult-') && (
+              <AdultReflectionStudio
+                contextKey={`topic:${topic.id}`}
+                contextTitle={topic.title}
+                bookReference={topic.anchorVerseRef}
+                learnerName={child.name}
+                studyLevelLabel={`${ageMeta.label} (${ageMeta.ageRange})`}
+                prompt={topic.openEndedPrompt}
+                scholarlySources={topic.scholarlySources}
+                savedTurns={child.reflectionThreads?.[`topic:${topic.id}`]}
+                onSaveTurns={onSaveReflectionTurns}
+              />
+            )}
           </div>
         )}
 

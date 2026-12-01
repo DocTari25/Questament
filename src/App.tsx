@@ -5,9 +5,11 @@ import { LearningPathView } from './components/LearningPathView';
 import { MemoryArenaView } from './components/MemoryArenaView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ParentCornerView } from './components/ParentCornerView';
+import { PWAUpdateBanner } from './components/PWAUpdateBanner';
 import { StoriesLibraryView } from './components/StoriesLibraryView';
 import { StoryReaderModal } from './components/StoryReaderModal';
 import { TopNav } from './components/TopNav';
+import { TopicExplorerSection } from './components/TopicExplorerSection';
 import { TutorialModal } from './components/TutorialModal';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { BIBLE_STORIES, MEMORY_VERSES } from './data/scriptureData';
@@ -19,6 +21,7 @@ import {
   GuidedTopic,
   MainTab,
   QuestPathStep,
+  ReflectionTurn,
   TranslationCode,
 } from './types/quest';
 import {
@@ -28,6 +31,7 @@ import {
   recordTopicCompletion,
   recordTranslationExplored,
   savePersistedState,
+  saveReflectionThread,
   setPreferredStartStep,
 } from './utils/questLogic';
 import { soundEngine } from './utils/soundEngine';
@@ -46,7 +50,12 @@ export default function App() {
   const [activeTopic, setActiveTopic] = useState<GuidedTopic | null>(null);
   const [memoryInitialVerseId, setMemoryInitialVerseId] = useState<string | undefined>(undefined);
   const [musicEnabled, setMusicEnabled] = useState(false);
-  const [showTutorial, setShowTutorial] = useState(false);
+  const [showTutorial, setShowTutorial] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('autostart') === '1') return false;
+    return !loadPersistedState().hasSeenTutorial;
+  });
 
   useEffect(() => {
     savePersistedState(appState);
@@ -95,7 +104,6 @@ export default function App() {
     translation: TranslationCode,
     preferredStartStepId?: string
   ) => {
-    const isFirstProfile = appState.children.length === 0;
     const newId = `learner-${Date.now()}`;
     const color = AVATAR_COLORS[appState.children.length % AVATAR_COLORS.length];
     const newProfile: ChildProfile = {
@@ -119,6 +127,7 @@ export default function App() {
       longestStreak: 0,
       lastActiveDate: '',
       activityLog: [],
+      reflectionThreads: {},
     };
     setAppState((prev) => ({
       ...prev,
@@ -126,16 +135,11 @@ export default function App() {
       children: [...prev.children, newProfile],
     }));
     setShowWelcome(false);
-    if (isFirstProfile && !appState.hasSeenTutorial) {
-      setShowTutorial(true);
-    }
   };
 
-  const handleCloseTutorial = () => {
+  const handleCloseTutorial = (dontShowAgain: boolean) => {
     setShowTutorial(false);
-    if (!appState.hasSeenTutorial) {
-      setAppState((prev) => ({ ...prev, hasSeenTutorial: true }));
-    }
+    setAppState((prev) => ({ ...prev, hasSeenTutorial: dontShowAgain }));
   };
 
   const handleUpdateChildSettings = (
@@ -232,6 +236,11 @@ export default function App() {
     }
   };
 
+  const handleSaveReflectionTurns = (contextKey: string, turns: ReflectionTurn[]) => {
+    if (!activeChild) return;
+    updateChildProfile(saveReflectionThread(activeChild, contextKey, turns));
+  };
+
   if (showWelcome || !activeChild) {
     return (
       <>
@@ -243,9 +252,14 @@ export default function App() {
           onOpenTutorial={() => setShowTutorial(true)}
         />
         {showTutorial && (
-          <TutorialModal child={activeChild} onClose={handleCloseTutorial} />
+          <TutorialModal
+            child={activeChild}
+            initialDontShowAgain={appState.hasSeenTutorial}
+            onClose={handleCloseTutorial}
+          />
         )}
         <OfflineIndicator />
+        <PWAUpdateBanner />
       </>
     );
   }
@@ -257,6 +271,7 @@ export default function App() {
         onSelectTab={setActiveTab}
         activeChild={activeChild}
         onOpenProfileSwitcher={() => setShowWelcome(true)}
+        onOpenTutorial={() => setShowTutorial(true)}
       />
 
       <main className="flex-1 pb-12">
@@ -267,12 +282,20 @@ export default function App() {
             onToggleMusic={handleToggleMusic}
             onLaunchStep={handleLaunchStep}
             onChangeStartStep={handleChangeStartStep}
-            onSelectTopic={(topic) => setActiveTopic(topic)}
             onOpenTutorial={() => setShowTutorial(true)}
           />
         )}
 
-        {activeTab === 'stories' && (
+        {activeTab === 'topics' && (
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+            <TopicExplorerSection
+              child={activeChild}
+              onSelectTopic={(topic) => setActiveTopic(topic)}
+            />
+          </div>
+        )}
+
+        {activeTab === 'studies' && (
           <StoriesLibraryView
             child={activeChild}
             onOpenStory={(story) => setActiveStory(story)}
@@ -335,6 +358,7 @@ export default function App() {
           onTranslationUsed={handleTranslationUsed}
           onCompleteStory={handleCompleteStory}
           onOpenMemoryForStory={handleOpenMemoryForStory}
+          onSaveReflectionTurns={handleSaveReflectionTurns}
         />
       )}
 
@@ -348,13 +372,19 @@ export default function App() {
           onTranslationUsed={handleTranslationUsed}
           onCompleteTopic={handleCompleteTopic}
           onOpenRelatedStory={handleOpenRelatedStoryFromTopic}
+          onSaveReflectionTurns={handleSaveReflectionTurns}
         />
       )}
 
       {showTutorial && (
-        <TutorialModal child={activeChild} onClose={handleCloseTutorial} />
+        <TutorialModal
+          child={activeChild}
+          initialDontShowAgain={appState.hasSeenTutorial}
+          onClose={handleCloseTutorial}
+        />
       )}
       <OfflineIndicator />
+      <PWAUpdateBanner />
     </div>
   );
 }

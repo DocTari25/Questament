@@ -16,7 +16,8 @@ import { ChildProfile } from '../types/quest';
 
 interface TutorialModalProps {
   child?: ChildProfile;
-  onClose: () => void;
+  initialDontShowAgain?: boolean;
+  onClose: (dontShowAgain: boolean) => void;
 }
 
 interface TutorialStep {
@@ -29,41 +30,46 @@ interface TutorialStep {
 
 const TUTORIAL_STEPS: TutorialStep[] = [
   {
-    title: 'Follow Your Personalized Quest Path',
-    subtitle: 'Step 1 of 4 · Tailored Milestones',
+    title: 'Begin Anywhere & Personalize Your Path',
+    subtitle: 'Step 1 of 4 · Dedicated Study Pages',
     description:
-      'Every story, discovery fact, quiz, and memory challenge adapts automatically to your age or study level. Tap the highlighted "Up Next" step—or pick any milestone along Part 1 and Part 2—to begin.',
-    tip: 'You can switch between Early Kids (3–7), Ages 8–12, Teens (13–17), and Adults (Beginning, Intermediate, Advanced) anytime in the Parents / Progress tab.',
+      'Every study, topic lesson, and memory challenge adapts automatically to your age or adult study tier. Navigate cleanly between the Quest Path, Explore Topics, Guided Bible Studies, and Memory tabs—starting at Genesis 1 or any passage out of sequence.',
+    tip: 'Switch anytime between Early Kids (3–7), Ages 8–12, Teens (13–17), and Adults (Beginning, Intermediate, Advanced) in the Parents / Progress tab.',
     icon: 'path',
   },
   {
-    title: 'Listen, Tap Hotspots & Compare 5 Translations',
-    subtitle: 'Step 2 of 4 · Interactive Bible Stories',
+    title: 'Listen, Go Deeper & Follow Rabbit Trails',
+    subtitle: 'Step 2 of 4 · Studies, Maps & Rabbit Trails',
     description:
-      'Inside any story, press "Narrate Story" to listen hands-free with optional Auto-Advance Scenes. Tap glowing discovery buttons on the artwork, switch between ESV, NIV, NRSVUe, NASB, and MSG, and answer the quick Story Check to earn stars.',
-    tip: 'Use "Compare All 5 Translations" in any story or memory verse to read all five Bible versions side by side.',
+      'Open "Dive Deeper · Let’s Go Deeper" in any study or topic to inspect historical setting, maps, original Hebrew/Greek terms, academic commentaries, and peer-reviewed research—then click "Would you like to explore..." branches to follow a rabbit trail.',
+    tip: 'Use "Compare All 5 Translations" inside any study or Memory Challenge to examine ESV, NIV, NRSVUe, NASB, and MSG side by side.',
     icon: 'story',
   },
   {
-    title: 'Master Scripture Memory & Unlock Badges',
-    subtitle: 'Step 3 of 4 · Memory Challenges & Rewards',
+    title: 'Reflect Openly & Master Memory Verses',
+    subtitle: 'Step 3 of 4 · Open-Ended Questions & Memory',
     description:
-      'Head to the Memory tab (or follow Memory steps on your Path) to complete missing-word taps or scroll phrase puzzles. Every completed milestone earns Quest Stars and unlocks collectible badges in your Badge Book.',
-    tip: 'Stuck on a phrase order? Tap "Listen to Verse" or tap any placed phrase chip to send it back to the word bank.',
+      'Adult learners can answer open-ended "What do you Think?", "What do you Believe?", and "How would you Feel?" questions by keyboard or voice to think more deeply about text and conviction. Practice Memory Challenges to unlock milestone badges.',
+    tip: 'You can reopen "How to Play" anytime from the top menu bar whenever you want a quick refresher.',
     icon: 'memory',
   },
   {
     title: 'Grow Your Daily Streak & Toggle Music',
     subtitle: 'Step 4 of 4 · Daily Habits & Audio',
     description:
-      'Finish at least one Bible story or memory verse each day to grow your Daily Streak flame and earn streak rewards. Use "Play Quest Music" whenever you want cheerful background music while exploring.',
-    tip: 'Everything saves automatically to your created profile—no pre-made clutter, just your own progress.',
+      'Finish a guided Bible study, topic lesson, or memory verse each day to grow your Daily Streak flame and earn stars. Toggle "Play Quest Music" whenever you want calm background music.',
+    tip: 'Your learner profiles, reflections, and progress save automatically on your device and keep working offline.',
     icon: 'streak',
   },
 ];
 
-export const TutorialModal: React.FC<TutorialModalProps> = ({ child, onClose }) => {
+export const TutorialModal: React.FC<TutorialModalProps> = ({
+  child,
+  initialDontShowAgain = false,
+  onClose,
+}) => {
   const [stepIdx, setStepIdx] = useState(0);
+  const [dontShowAgain, setDontShowAgain] = useState(initialDontShowAgain);
   const current = TUTORIAL_STEPS[stepIdx];
   const isLast = stepIdx === TUTORIAL_STEPS.length - 1;
   const ageMeta = child ? AGE_GROUPS[child.ageGroup] : null;
@@ -99,7 +105,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ child, onClose }) 
               <p className="text-xs font-semibold text-stone-500 truncate">
                 {child && ageMeta
                   ? `How to Play · ${child.name} (${ageMeta.label})`
-                  : 'How to Play · Optional Walkthrough'}
+                  : 'How to Play · Questament Guide'}
               </p>
               <h2
                 id="tutorial-modal-title"
@@ -113,14 +119,14 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ child, onClose }) 
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => onClose(true)}
               className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[#DCD4C6] bg-white text-stone-700 text-xs sm:text-sm font-semibold hover:bg-stone-50 whitespace-nowrap"
             >
-              Skip Tutorial
+              Don&apos;t Show Again
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => onClose(dontShowAgain)}
               aria-label="Close tutorial"
               className="min-h-[40px] min-w-[40px] rounded-xl border border-[#DCD4C6] bg-white text-stone-700 hover:bg-stone-100 flex items-center justify-center"
             >
@@ -170,6 +176,21 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ child, onClose }) 
             ))}
           </div>
 
+          {/* Don't Show Again Checkbox */}
+          <label
+            htmlFor="tutorial-dont-show-again"
+            className="flex items-center justify-center gap-2.5 text-sm font-medium text-stone-700 cursor-pointer select-none"
+          >
+            <input
+              id="tutorial-dont-show-again"
+              type="checkbox"
+              checked={dontShowAgain}
+              onChange={(e) => setDontShowAgain(e.target.checked)}
+              className="w-4 h-4 rounded border-stone-300 text-blue-700 focus:ring-blue-600"
+            />
+            <span>Don&apos;t show this again when opening Questament</span>
+          </label>
+
           {/* Footer Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <button
@@ -178,7 +199,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ child, onClose }) 
                 if (stepIdx > 0) {
                   setStepIdx((prev) => prev - 1);
                 } else {
-                  onClose();
+                  onClose(dontShowAgain);
                 }
               }}
               className="min-h-[44px] px-4 py-2 rounded-xl border border-[#DCD4C6] bg-white text-stone-700 text-sm font-semibold hover:bg-stone-50 inline-flex items-center gap-1.5"
@@ -189,7 +210,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ child, onClose }) 
                   <span>Previous</span>
                 </>
               ) : (
-                <span>Skip for Now</span>
+                <span>Close for Now</span>
               )}
             </button>
 
@@ -199,7 +220,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ child, onClose }) 
                 if (!isLast) {
                   setStepIdx((prev) => prev + 1);
                 } else {
-                  onClose();
+                  onClose(dontShowAgain);
                 }
               }}
               className="min-h-[46px] px-6 py-2.5 rounded-xl bg-blue-700 text-white text-sm sm:text-base font-semibold hover:bg-blue-800 inline-flex items-center gap-2"

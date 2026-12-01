@@ -14,6 +14,7 @@ import {
   recordMemoryMastery,
   recordStoryCompletion,
   recordTopicCompletion,
+  saveReflectionThread,
   setPreferredStartStep,
 } from './questLogic';
 import { GUIDED_TOPICS, STORY_DEEP_STUDIES } from '../data/deepStudyData';
@@ -254,7 +255,13 @@ test('recordTopicCompletion awards stars, tracks topic completion, and advances 
   assert.equal(repeat.updatedProfile.completedTopicIds?.length, 1);
 });
 
-test('every BibleStory has matching expansive deep-study content for Teens and Adults', () => {
+test('every BibleStory and GuidedTopic includes scholarly citations, tailored questions, and rabbit trails', () => {
+  const validHeadings = new Set([
+    'What do you Think?',
+    'What do you Believe?',
+    'How would you Feel?',
+  ]);
+
   for (const story of BIBLE_STORIES) {
     const deep = STORY_DEEP_STUDIES[story.id];
     assert.ok(deep, `Missing deep study entry for ${story.id}`);
@@ -263,5 +270,35 @@ test('every BibleStory has matching expansive deep-study content for Teens and A
     assert.ok(deep.expandedReadingByAge['adult-advanced'].length >= 2);
     assert.ok(deep.historicalTimes.paragraphs.length >= 2);
     assert.ok(deep.authorshipAndGenre.paragraphs.length >= 2);
+    assert.ok(deep.scholarlySources.length >= 2, `Missing scholarlySources for ${story.id}`);
+    assert.ok(validHeadings.has(deep.openEndedPrompt.headingQuestion));
+    assert.ok(deep.openEndedPrompt.promptText.length > 20);
+    assert.ok(deep.openEndedPrompt.scholarlyFocus.length > 5);
+    assert.ok(deep.rabbitTrailStarters.length >= 3, `Missing rabbitTrailStarters for ${story.id}`);
   }
+
+  for (const topic of GUIDED_TOPICS) {
+    assert.ok(topic.scholarlySources.length >= 2, `Missing scholarlySources for ${topic.id}`);
+    assert.ok(validHeadings.has(topic.openEndedPrompt.headingQuestion));
+    assert.ok(topic.openEndedPrompt.promptText.length > 20);
+    assert.ok(topic.openEndedPrompt.scholarlyFocus.length > 5);
+    assert.ok(topic.rabbitTrailStarters.length >= 3, `Missing rabbitTrailStarters for ${topic.id}`);
+  }
+});
+
+test('saveReflectionThread persists dialogue turns under contextKey without mutating original profile', () => {
+  const learner = makeTestProfile({ ageGroup: 'adult-intermediate', age: 34 });
+  const updated = saveReflectionThread(learner, 'story:good-samaritan', [
+    {
+      id: 't-1',
+      role: 'user',
+      text: 'The priest and Levite faced ritual-purity risk alongside social caution.',
+      format: 'short',
+      inputMethod: 'keyboard',
+      timestamp: 'Just now',
+    },
+  ]);
+
+  assert.equal(learner.reflectionThreads, undefined);
+  assert.equal(updated.reflectionThreads?.['story:good-samaritan']?.length, 1);
 });

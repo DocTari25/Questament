@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   BookOpen,
   CheckCircle2,
   Compass,
@@ -11,9 +13,9 @@ import {
   Star,
   VolumeX,
 } from 'lucide-react';
-import { HERO_ADULT_STUDY_PATH, isDeepStudyTier, usesRealisticMedia } from '../data/deepStudyData';
+import { HERO_ADULT_STUDY_PATH, usesRealisticMedia } from '../data/deepStudyData';
 import { AGE_GROUPS, BADGE_DEFINITIONS, BIBLE_STORIES } from '../data/scriptureData';
-import { ChildProfile, GuidedTopic, QuestPathStep } from '../types/quest';
+import { ChildProfile, QuestPathStep } from '../types/quest';
 import {
   buildQuestPathSteps,
   getEffectiveStreak,
@@ -22,7 +24,6 @@ import {
 } from '../utils/questLogic';
 import { PWAInstallButton } from './PWAInstallButton';
 import { StoryArtwork } from './StorySvgArt';
-import { TopicExplorerSection } from './TopicExplorerSection';
 
 interface LearningPathViewProps {
   child: ChildProfile;
@@ -30,7 +31,6 @@ interface LearningPathViewProps {
   onToggleMusic: () => void;
   onLaunchStep: (step: QuestPathStep) => void;
   onChangeStartStep: (stepId: string) => void;
-  onSelectTopic: (topic: GuidedTopic) => void;
   onOpenTutorial: () => void;
 }
 
@@ -40,123 +40,142 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
   onToggleMusic,
   onLaunchStep,
   onChangeStartStep,
-  onSelectTopic,
   onOpenTutorial,
 }) => {
   const ageMeta = AGE_GROUPS[child.ageGroup];
   const steps = buildQuestPathSteps(child.ageGroup);
   const nextStep =
     getNextRecommendedStep(steps, child.completedStepIds, child.preferredStartStepId) ?? steps[0];
+  const [selectedStepId, setSelectedStepId] = useState<string>(nextStep?.id ?? steps[0]?.id ?? '');
+
+  useEffect(() => {
+    const valid = steps.some((s) => s.id === selectedStepId);
+    if (!valid) {
+      setSelectedStepId(nextStep?.id ?? steps[0]?.id ?? '');
+    }
+  }, [child.id, nextStep?.id, selectedStepId, steps]);
+
   const effectiveStreak = getEffectiveStreak(child);
   const doneToday = hasCompletedToday(child);
-  const isDeepTier = isDeepStudyTier(child.ageGroup);
   const storySteps = steps.filter((s) => s.type === 'story');
 
   const oldTestamentSteps = steps.filter((s) => s.section === 'Part 1');
   const newTestamentSteps = steps.filter((s) => s.section === 'Part 2');
 
-  const renderStepNode = (step: QuestPathStep, indexInSection: number) => {
+  const otCompleted = oldTestamentSteps.filter((s) =>
+    child.completedStepIds.includes(s.id)
+  ).length;
+  const ntCompleted = newTestamentSteps.filter((s) =>
+    child.completedStepIds.includes(s.id)
+  ).length;
+
+  const selectedIndex = Math.max(
+    0,
+    steps.findIndex((s) => s.id === selectedStepId)
+  );
+  const activeStep = steps[selectedIndex] ?? nextStep ?? steps[0];
+
+  const handleSelectStartStep = (stepId: string) => {
+    onChangeStartStep(stepId);
+    setSelectedStepId(stepId);
+  };
+
+  const renderSpotlightStep = (step: QuestPathStep) => {
     const isCompleted = child.completedStepIds.includes(step.id);
     const isRecommended = nextStep?.id === step.id;
     const isStartingPoint = child.preferredStartStepId === step.id;
     const isStory = step.type === 'story';
     const storyData = isStory ? BIBLE_STORIES.find((s) => s.id === step.targetId) : undefined;
-    const isEven = indexInSection % 2 === 1;
 
     return (
       <div
-        key={step.id}
-        className={`flex flex-col ${isEven ? 'md:items-end' : 'md:items-start'}`}
+        className={`rounded-2xl border p-5 sm:p-6 transition-all flex flex-col md:flex-row md:items-center gap-5 ${
+          isRecommended
+            ? 'bg-white border-blue-600 ring-2 ring-blue-600/15 shadow-xs'
+            : isCompleted
+              ? 'bg-white border-emerald-200'
+              : 'bg-white border-[#E6DFD3]'
+        }`}
       >
-        <div
-          className={`w-full md:w-[86%] rounded-2xl border p-4 sm:p-5 transition-all hover:shadow-md flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 ${
-            isRecommended
-              ? 'bg-white border-blue-600 ring-2 ring-blue-600/20 shadow-sm'
-              : isCompleted
-                ? 'bg-white border-emerald-200'
-                : 'bg-white border-[#E6DFD3]'
-          }`}
-        >
-          {/* Step Number / Thumbnail */}
-          <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border border-[#E6DFD3] bg-[#FAF7F0] flex items-center justify-center">
-            {isStory && storyData ? (
-              <StoryArtwork
-                imageUrl={storyData.imageUrl}
-                svgTheme={storyData.svgTheme}
-                storyId={storyData.id}
-                ageGroup={child.ageGroup}
-                compact
-                alt={storyData.title}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full bg-amber-50 flex flex-col items-center justify-center text-amber-800">
-                <ScrollText className="w-7 h-7" aria-hidden="true" />
-              </div>
-            )}
-          </div>
-
-          {/* Step Details */}
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 tabular-nums">
-              <span className="font-mono font-semibold text-stone-700">
-                Step {step.stepNumber}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{step.realm}</span>
-              <span aria-hidden="true">·</span>
-              <span>{isStory ? 'Audio & Story' : 'Scripture Memory'}</span>
-              {isCompleted ? (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Completed</span>
-                  </span>
-                </>
-              ) : isRecommended ? (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-blue-700">
-                    <Compass className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Up Next</span>
-                  </span>
-                </>
-              ) : null}
+        <div className="relative w-full md:w-44 aspect-[4/3] rounded-xl overflow-hidden shrink-0 border border-[#E6DFD3] bg-[#FAF7F0] flex items-center justify-center">
+          {isStory && storyData ? (
+            <StoryArtwork
+              imageUrl={storyData.imageUrl}
+              svgTheme={storyData.svgTheme}
+              storyId={storyData.id}
+              ageGroup={child.ageGroup}
+              compact
+              alt={storyData.title}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full bg-amber-50 flex flex-col items-center justify-center text-amber-800 gap-1.5">
+              <ScrollText className="w-9 h-9" aria-hidden="true" />
+              <span className="text-xs font-semibold">Scripture Memory</span>
             </div>
-            <h3 className="font-display text-lg sm:text-xl font-semibold text-stone-900 truncate">
-              {step.title}
-            </h3>
-            <p className="text-sm text-stone-600 truncate">
-              {step.subtitle} ·{' '}
-              <span className="font-mono font-semibold text-amber-700 tabular-nums">
-                +{step.starsReward} stars
-              </span>
-            </p>
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 tabular-nums">
+            <span className="font-mono font-semibold text-blue-800">
+              {step.section} · Step {step.stepNumber} of {steps.length}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{step.realm}</span>
+            <span aria-hidden="true">·</span>
+            <span>{isStory ? 'Passage & Study' : 'Scripture Memory'}</span>
+            {isCompleted ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Completed</span>
+                </span>
+              </>
+            ) : isRecommended ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 font-semibold text-blue-700">
+                  <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Up Next</span>
+                </span>
+              </>
+            ) : null}
           </div>
 
-          {/* Explicit Actions (non-nested buttons) */}
-          <div className="shrink-0 flex flex-wrap sm:flex-col items-center sm:items-end gap-2">
+          <h3 className="font-display text-2xl font-bold text-stone-900">{step.title}</h3>
+          <p className="text-sm sm:text-base text-stone-600">
+            {step.subtitle} ·{' '}
+            <span className="font-mono font-semibold text-amber-700 tabular-nums">
+              +{step.starsReward} stars
+            </span>
+          </p>
+
+          <div className="pt-2 flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => onLaunchStep(step)}
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-blue-700 text-white text-xs sm:text-sm font-semibold hover:bg-blue-800 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] px-5 py-2 rounded-xl bg-blue-700 text-white text-sm font-semibold hover:bg-blue-800 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
             >
-              <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-              <span>{isCompleted ? 'Review' : 'Open Lesson'}</span>
+              <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+              <span>{isCompleted ? 'Review Lesson' : 'Open Lesson'}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => onChangeStartStep(step.id)}
-              aria-pressed={isStartingPoint}
-              className={`min-h-[34px] px-3 py-1 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
-                isStartingPoint
-                  ? 'border-blue-600 bg-blue-50 text-blue-800'
-                  : 'border-[#DCD4C6] bg-[#FAF7F0] text-stone-700 hover:bg-[#EFEAE0]'
-              }`}
-            >
-              {isStartingPoint ? 'Starting Point ✓' : 'Start Here'}
-            </button>
+
+            {isStory && (
+              <button
+                type="button"
+                onClick={() => onChangeStartStep(step.id)}
+                aria-pressed={isStartingPoint}
+                className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                  isStartingPoint
+                    ? 'border-blue-600 bg-blue-50 text-blue-800'
+                    : 'border-[#DCD4C6] bg-[#FAF7F0] text-stone-700 hover:bg-[#EFEAE0]'
+                }`}
+              >
+                {isStartingPoint ? 'Current Starting Point ✓' : 'Set as Starting Point'}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -178,8 +197,8 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
                 Welcome back to the Quest Path, {child.name}
               </h1>
               <p className="text-base text-stone-600 max-w-xl leading-relaxed">
-                Follow the winding trail through Scripture. Listen to narrated Bible stories,
-                tap hidden discoveries, build memory verses, and keep your daily streak alive.
+                Begin anywhere along the biblical journey—select any lesson in the dropdown below
+                or follow your personalized next milestone.
               </p>
             </div>
 
@@ -239,7 +258,7 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
                 <select
                   id="quest-start-step-select"
                   value={child.preferredStartStepId ?? 'step-1'}
-                  onChange={(e) => onChangeStartStep(e.target.value)}
+                  onChange={(e) => handleSelectStartStep(e.target.value)}
                   className="w-full min-w-0 min-h-[42px] px-3 py-1.5 rounded-xl border border-[#D6CEC0] bg-white text-xs sm:text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 >
                   {storySteps.map((s) => (
@@ -293,7 +312,7 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
             {child.completedStepIds.length} / {steps.length}
           </p>
           <p className="mt-1 text-xs text-stone-500">
-            {child.completedStoryIds.length} stories · {child.masteredVerseIds.length} verses
+            {child.completedStoryIds.length} studies · {child.masteredVerseIds.length} verses
           </p>
         </div>
         <div className="rounded-2xl border border-[#E6DFD3] bg-white p-5">
@@ -317,53 +336,102 @@ export const LearningPathView: React.FC<LearningPathViewProps> = ({
         </div>
       </section>
 
-      {/* Topic Explorer Prominent for Teens & Adults */}
-      {isDeepTier && (
-        <TopicExplorerSection child={child} onSelectTopic={onSelectTopic} />
-      )}
-
-      {/* Old Testament Trail */}
-      <section aria-labelledby="ot-trail-heading" className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E6DFD3] pb-3">
-          <div className="flex items-center gap-2.5">
-            <BookOpen className="w-5 h-5 text-emerald-700" aria-hidden="true" />
-            <h2 id="ot-trail-heading" className="font-display text-2xl font-bold text-stone-900">
-              Part 1: Old Testament Covenant Trail
+      {/* Dropdown-Driven Quest Path Lesson Explorer */}
+      <section
+        aria-labelledby="quest-path-lesson-heading"
+        className="rounded-3xl border border-[#DFD7C8] bg-[#FAF7F0] p-6 sm:p-8 space-y-6"
+      >
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E6DFD3] pb-5">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold text-blue-800 inline-flex items-center gap-1.5">
+              <BookOpen className="w-4 h-4" aria-hidden="true" />
+              <span>Focused Milestone Selector</span>
+            </p>
+            <h2
+              id="quest-path-lesson-heading"
+              className="font-display text-2xl sm:text-3xl font-bold text-stone-900"
+            >
+              Quest Path Lesson Selector
             </h2>
+            <p className="text-sm text-stone-600">
+              Choose any Old or New Testament milestone from the dropdown instead of browsing a
+              long checklist.
+            </p>
           </div>
-          <p className="text-sm text-stone-600">
-            Creation Garden &amp; Shepherd Fields · Genesis to Daniel · Start any step out of
-            sequence
-          </p>
-        </div>
 
-        <div className="rounded-3xl bg-[#EFF6F3] border border-[#D7E7DF] p-5 sm:p-8 space-y-4">
-          {oldTestamentSteps.map((step, idx) => renderStepNode(step, idx))}
-        </div>
-      </section>
-
-      {/* New Testament Way */}
-      <section aria-labelledby="nt-trail-heading" className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E6DFD3] pb-3">
-          <div className="flex items-center gap-2.5">
-            <Compass className="w-5 h-5 text-blue-700" aria-hidden="true" />
-            <h2 id="nt-trail-heading" className="font-display text-2xl font-bold text-stone-900">
-              Part 2: New Testament Gospel Way
-            </h2>
+          <div className="flex flex-wrap gap-3 text-xs font-mono text-stone-600 tabular-nums shrink-0">
+            <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E6DFD3]">
+              Part 1 (OT): {otCompleted}/{oldTestamentSteps.length}
+            </span>
+            <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E6DFD3]">
+              Part 2 (NT): {ntCompleted}/{newTestamentSteps.length}
+            </span>
           </div>
-          <p className="text-sm text-stone-600">
-            Galilee Shores &amp; Letters of Grace · Gospels &amp; Ephesians
-          </p>
         </div>
 
-        <div className="rounded-3xl bg-[#EEF5FB] border border-[#D4E3F3] p-5 sm:p-8 space-y-4">
-          {newTestamentSteps.map((step, idx) => renderStepNode(step, idx))}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <label
+              htmlFor="quest-path-dropdown"
+              className="block text-xs font-bold text-stone-700"
+            >
+              Select a Lesson on the Quest Path
+            </label>
+            <select
+              id="quest-path-dropdown"
+              value={activeStep?.id ?? ''}
+              onChange={(e) => setSelectedStepId(e.target.value)}
+              className="w-full min-w-0 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D6CEC0] bg-white text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            >
+              <optgroup label="Part 1: Old Testament Covenant Trail (Genesis to Daniel)">
+                {oldTestamentSteps.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    Step {s.stepNumber}: {s.title}
+                    {child.completedStepIds.includes(s.id) ? ' ✓' : ''}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Part 2: New Testament Gospel Way (Gospels to Ephesians)">
+                {newTestamentSteps.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    Step {s.stepNumber}: {s.title}
+                    {child.completedStepIds.includes(s.id) ? ' ✓' : ''}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={selectedIndex <= 0}
+              onClick={() => {
+                if (selectedIndex > 0) setSelectedStepId(steps[selectedIndex - 1].id);
+              }}
+              aria-label="Previous path step"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCD4C6] bg-white text-xs font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-40 inline-flex items-center gap-1"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Prev</span>
+            </button>
+            <button
+              type="button"
+              disabled={selectedIndex >= steps.length - 1}
+              onClick={() => {
+                if (selectedIndex < steps.length - 1) setSelectedStepId(steps[selectedIndex + 1].id);
+              }}
+              aria-label="Next path step"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCD4C6] bg-white text-xs font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-40 inline-flex items-center gap-1"
+            >
+              <span>Next</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
+
+        {activeStep && renderSpotlightStep(activeStep)}
       </section>
-
-      {!isDeepTier && (
-        <TopicExplorerSection child={child} onSelectTopic={onSelectTopic} />
-      )}
     </div>
   );
 };
