@@ -37,32 +37,16 @@ export interface AdultStoryMediaConfig {
 
 export const ADULT_STORY_MEDIA: Record<string, AdultStoryMediaConfig> = {
   'creation-garden': {
-    plateKind: 'creation',
-    plateEyebrow: 'Genesis 1:1–2:3 · Ancient Near Eastern Context',
-    plateTitle: 'Cosmic Sanctuary & Six-Day Symmetry',
-    plateSummary: 'Two architectural triads form habitable realms (Days 1–3) and fill them (Days 4–6), culminating in Sabbath rest.',
-    plateHighlights: [
-      'Days 1–3 Realms: Light · Waters & Sky · Dry Land',
-      'Days 4–6 Inhabitants: Luminaries · Birds & Fish · Land Life',
-      'Day 7 Culmination: Royal Image-Bearers & Sabbath Rest',
-    ],
+    imageUrl: '/src/assets/images/adult_creation_garden_1796118816883.jpg',
   },
   'noahs-ark': {
-    imageUrl: '/src/assets/images/map_ancient_near_east_1796073184627.jpg',
+    imageUrl: '/src/assets/images/adult_noahs_ark_1796118817696.jpg',
   },
   'david-shepherd': {
     imageUrl: '/src/assets/images/adult_david_shepherd_1796074670807.jpg',
   },
   'daniel-lions': {
-    plateKind: 'daniel',
-    plateEyebrow: 'Daniel 6:1–23 · Babylon & Medo-Persia (c. 539 BCE)',
-    plateTitle: 'Royal Court Integrity & Daily Prayer',
-    plateSummary: 'Aramaic court narrative structured chiastically around Darius’s decree, prayer toward Jerusalem, and morning deliverance.',
-    plateHighlights: [
-      'Historical Horizon: Transition from Babylon to Medo-Persia',
-      'Core Discipline: Three-times-daily thanksgiving prayer',
-      'Theological Claim: Living God rescues from imperial edicts',
-    ],
+    imageUrl: '/src/assets/images/adult_daniel_lions_1796118817891.jpg',
   },
   'good-shepherd': {
     imageUrl: '/src/assets/images/adult_good_shepherd_1796074671948.jpg',
@@ -74,7 +58,7 @@ export const ADULT_STORY_MEDIA: Record<string, AdultStoryMediaConfig> = {
     imageUrl: '/src/assets/images/adult_good_samaritan_1796074673674.jpg',
   },
   'saved-by-grace': {
-    imageUrl: '/src/assets/images/diagram_sanctuary_architecture_1796073185377.jpg',
+    imageUrl: '/src/assets/images/adult_saved_by_grace_1796118818731.jpg',
   },
 };
 

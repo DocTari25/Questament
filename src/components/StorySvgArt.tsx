@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
   Compass,
@@ -35,6 +35,11 @@ export const StoryArtwork: React.FC<StoryArtworkProps> = ({
 
   const realisticMode = usesRealisticMedia(ageGroup);
   const adultMedia = realisticMode && storyId ? ADULT_STORY_MEDIA[storyId] : undefined;
+  const resolvedImageUrl = adultMedia?.imageUrl ?? imageUrl;
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [resolvedImageUrl]);
 
   if (adultMedia?.plateKind && adultMedia.plateTitle) {
     if (compact) {
@@ -90,8 +95,6 @@ export const StoryArtwork: React.FC<StoryArtworkProps> = ({
       </div>
     );
   }
-
-  const resolvedImageUrl = adultMedia?.imageUrl ?? imageUrl;
 
   if (resolvedImageUrl && !imgFailed) {
     return (

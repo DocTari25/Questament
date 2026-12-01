@@ -17,7 +17,7 @@ import {
   saveReflectionThread,
   setPreferredStartStep,
 } from './questLogic';
-import { GUIDED_TOPICS, STORY_DEEP_STUDIES } from '../data/deepStudyData';
+import { ADULT_STORY_MEDIA, GUIDED_TOPICS, STORY_DEEP_STUDIES } from '../data/deepStudyData';
 import { AGE_GROUPS, BIBLE_STORIES, INITIAL_PERSISTED_STATE, MEMORY_VERSES } from '../data/scriptureData';
 import { ChildProfile, TranslationCode } from '../types/quest';
 
@@ -283,6 +283,36 @@ test('every BibleStory and GuidedTopic includes scholarly citations, tailored qu
     assert.ok(topic.openEndedPrompt.promptText.length > 20);
     assert.ok(topic.openEndedPrompt.scholarlyFocus.length > 5);
     assert.ok(topic.rabbitTrailStarters.length >= 3, `Missing rabbitTrailStarters for ${topic.id}`);
+  }
+});
+
+test('every BibleStory provides a 4-scene full narrative arc and realistic adult photography', () => {
+  const adultAndTeenTiers = [
+    'teens',
+    'adult-beginner',
+    'adult-intermediate',
+    'adult-advanced',
+  ] as const;
+
+  for (const story of BIBLE_STORIES) {
+    assert.ok(story.scenes.length >= 4, `${story.id} should have at least 4 narrative scenes`);
+    for (const scene of story.scenes) {
+      for (const tier of adultAndTeenTiers) {
+        const prose = scene.textByAge[tier];
+        assert.ok(
+          prose && prose.length >= 160,
+          `${story.id} "${scene.title}" (${tier}) needs substantial narrative overview`
+        );
+      }
+    }
+
+    const media = ADULT_STORY_MEDIA[story.id];
+    assert.ok(media, `Missing ADULT_STORY_MEDIA entry for ${story.id}`);
+    assert.equal(media.plateKind, undefined, `${story.id} should not fall back to a text plate`);
+    assert.ok(
+      media.imageUrl && media.imageUrl.includes('/src/assets/images/adult_'),
+      `${story.id} should point to realistic adult_* photography, got ${media.imageUrl}`
+    );
   }
 });
 

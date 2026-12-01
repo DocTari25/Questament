@@ -87,7 +87,8 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
   const fallbackTimerRef = useRef<number | null>(null);
 
   const ageMeta = AGE_GROUPS[child.ageGroup];
-  const currentScene = story.scenes[sceneIndex];
+  const safeSceneIndex = Math.min(sceneIndex, Math.max(0, story.scenes.length - 1));
+  const currentScene = story.scenes[safeSceneIndex] ?? story.scenes[0];
   const quiz = story.quizByAge[child.ageGroup];
   const activeDiscovery = story.discoveries.find((d) => d.id === activeDiscoveryId);
   const deepStudy = STORY_DEEP_STUDIES[story.id];
@@ -96,12 +97,8 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
     deepStudy && isDeepStudyTier(child.ageGroup)
       ? deepStudy.expandedReadingByAge[child.ageGroup]
       : [];
-  const sceneExpandedParagraphs =
-    expandedParagraphs.length === 0
-      ? []
-      : sceneIndex === 0
-        ? expandedParagraphs.slice(0, Math.min(2, expandedParagraphs.length))
-        : [expandedParagraphs[Math.min(sceneIndex + 1, expandedParagraphs.length - 1)]];
+  const sceneContextNote =
+    safeSceneIndex < expandedParagraphs.length ? expandedParagraphs[safeSceneIndex] : undefined;
 
   const stopNarration = () => {
     if (fallbackTimerRef.current !== null && typeof window !== 'undefined') {
@@ -113,6 +110,16 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
     }
     setIsNarrating(false);
   };
+
+  useEffect(() => {
+    setSceneIndex(0);
+    setStage('reading');
+    setSelectedQuizIndex(null);
+    setQuizFeedback(null);
+    setCompletionReward(null);
+    setActiveDiscoveryId(story.discoveries[0]?.id ?? null);
+    stopNarration();
+  }, [story.id, story.discoveries]);
 
   useEffect(() => {
     return () => {
@@ -127,20 +134,18 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
 
   // Speak current scene whenever narration is active and scene/stage changes
   useEffect(() => {
-    if (!isNarrating || stage !== 'reading') {
+    if (!isNarrating || stage !== 'reading' || !currentScene) {
       return;
     }
 
-    const expandedNarration =
-      sceneExpandedParagraphs.length > 0 ? ` ${sceneExpandedParagraphs.join(' ')}` : '';
-    const sceneText = `${currentScene.title}. ${currentScene.textByAge[child.ageGroup]}${expandedNarration} ${
-      sceneIndex === story.scenes.length - 1
-        ? `Scripture anchor, ${story.anchorVerseRef}: ${story.anchorVerseText[translation]}`
-        : ''
-    }`;
+    const endingAnchor =
+      safeSceneIndex === story.scenes.length - 1
+        ? ` Anchor Scripture from ${story.anchorVerseRef}: ${story.anchorVerseText[translation]}`
+        : '';
+    const sceneText = `${currentScene.title}. ${currentScene.textByAge[child.ageGroup]}${endingAnchor}`;
 
     const advanceAfterScene = () => {
-      if (autoAdvanceScenes && sceneIndex < story.scenes.length - 1) {
+      if (autoAdvanceScenes && safeSceneIndex < story.scenes.length - 1) {
         setSceneIndex((prev) => prev + 1);
       } else {
         setIsNarrating(false);
@@ -172,7 +177,7 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
     } else {
       // Graceful timed narration progression if system TTS voices are unavailable
       const wordCount = sceneText.split(/\s+/).length;
-      const durationMs = Math.min(9000, Math.max(3500, wordCount * 220));
+      const durationMs = Math.min(18000, Math.max(4500, wordCount * 240));
       fallbackTimerRef.current = window.setTimeout(() => {
         advanceAfterScene();
       }, durationMs);
@@ -189,13 +194,11 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
     };
   }, [
     isNarrating,
-    sceneIndex,
+    safeSceneIndex,
     stage,
     autoAdvanceScenes,
     child.ageGroup,
-    currentScene.title,
-    currentScene.textByAge,
-    sceneExpandedParagraphs,
+    currentScene,
     story.scenes.length,
     story.anchorVerseRef,
     story.anchorVerseText,
@@ -216,7 +219,7 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
   };
 
   const handleNextScene = () => {
-    if (sceneIndex < story.scenes.length - 1) {
+    if (safeSceneIndex < story.scenes.length - 1) {
       setSceneIndex((prev) => prev + 1);
     } else {
       stopNarration();
@@ -229,7 +232,7 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
       setStage('reading');
       return;
     }
-    if (sceneIndex > 0) {
+    if (safeSceneIndex > 0) {
       setSceneIndex((prev) => prev - 1);
     }
   };
@@ -350,8 +353,8 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
               />
               <span aria-live="polite">
                 {isNarrating
-                  ? `Narrating Scene ${sceneIndex + 1} of ${story.scenes.length}...`
-                  : `Audio Narration Ready · ${story.scenes.length} Scenes`}
+                  ? `Narrating Part ${safeSceneIndex + 1} of ${story.scenes.length}...`
+                  : `Audio Story Overview · ${story.scenes.length} Scenes`}
               </span>
             </div>
           </div>
@@ -447,28 +450,23 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
                 }`}
               >
                 <p className="text-xs font-mono font-semibold text-stone-500 tabular-nums">
-                  Scene {sceneIndex + 1} of {story.scenes.length}
+                  Scene {safeSceneIndex + 1} of {story.scenes.length}
                 </p>
                 <h3 className="font-display text-2xl font-bold text-stone-900">
                   {currentScene.title}
                 </h3>
-                <p className="text-base sm:text-lg text-stone-700 leading-relaxed">
+                <p className="text-base sm:text-lg text-stone-800 leading-relaxed">
                   {currentScene.textByAge[child.ageGroup]}
                 </p>
 
-                {sceneExpandedParagraphs.length > 0 && (
-                  <div className="pt-3 mt-3 border-t border-[#F0EAE0] space-y-3">
+                {sceneContextNote && (
+                  <div className="pt-3 mt-3 border-t border-[#F0EAE0] space-y-1.5">
                     <p className="text-xs font-semibold text-blue-800">
-                      Expanded Study Reading · {ageMeta.label}
+                      Passage Context &amp; Background · {ageMeta.label}
                     </p>
-                    {sceneExpandedParagraphs.map((para) => (
-                      <p
-                        key={para.slice(0, 32)}
-                        className="text-sm sm:text-base text-stone-700 leading-relaxed"
-                      >
-                        {para}
-                      </p>
-                    ))}
+                    <p className="text-sm text-stone-600 leading-relaxed">
+                      {sceneContextNote}
+                    </p>
                   </div>
                 )}
               </div>
@@ -540,7 +538,7 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
                 <button
                   type="button"
                   onClick={handlePrevScene}
-                  disabled={sceneIndex === 0}
+                  disabled={safeSceneIndex === 0}
                   className="min-h-[44px] px-4 py-2 rounded-xl border border-[#DCD4C6] bg-white text-stone-700 text-sm font-semibold hover:bg-stone-50 disabled:opacity-40 inline-flex items-center gap-1.5"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -552,7 +550,7 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
                   className="min-h-[48px] px-6 py-2.5 rounded-xl bg-blue-700 text-white text-sm sm:text-base font-semibold hover:bg-blue-800 inline-flex items-center gap-2"
                 >
                   <span>
-                    {sceneIndex < story.scenes.length - 1
+                    {safeSceneIndex < story.scenes.length - 1
                       ? 'Next Scene'
                       : 'Take Story Check'}
                   </span>
