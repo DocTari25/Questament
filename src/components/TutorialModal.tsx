@@ -38,10 +38,10 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     icon: 'path',
   },
   {
-    title: 'Listen, Go Deeper & Follow Rabbit Trails',
-    subtitle: 'Step 2 of 4 · Studies, Maps & Rabbit Trails',
+    title: 'Listen & Go Deeper Into Scripture',
+    subtitle: 'Step 2 of 4 · Studies, Maps & Deeper Exploration',
     description:
-      'Open "Dive Deeper · Let’s Go Deeper" in any study or topic to inspect historical setting, maps, original Hebrew/Greek terms, academic commentaries, and peer-reviewed research—then click "Would you like to explore..." branches to follow a rabbit trail.',
+      'Open "Dive Deeper · Let’s Go Deeper" in any study or topic to inspect historical setting, maps, original Hebrew/Greek terms, academic commentaries, and peer-reviewed research—then choose "Would you like to explore..." questions to keep studying the passage.',
     tip: 'Use "Compare All 5 Translations" inside any study or Memory Challenge to examine ESV, NIV, NRSVUe, NASB, and MSG side by side.',
     icon: 'story',
   },

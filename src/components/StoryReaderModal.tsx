@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Eye,
   Flame,
+  MessageSquare,
   Music,
   Pause,
   Play,
@@ -29,7 +30,8 @@ import {
 } from '../types/quest';
 import { soundEngine } from '../utils/soundEngine';
 import { AdultReflectionStudio } from './AdultReflectionStudio';
-import { DeepDivePanel } from './DeepDivePanel';
+import { DeepDivePanel, DeepDiveTab } from './DeepDivePanel';
+import { ExternalStudyResources } from './ExternalStudyResources';
 import { StoryArtwork } from './StorySvgArt';
 
 interface StoryReaderModalProps {
@@ -84,7 +86,12 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
   // Audio Narration controls
   const [isNarrating, setIsNarrating] = useState(false);
   const [autoAdvanceScenes, setAutoAdvanceScenes] = useState(true);
+  const [deepDiveSignal, setDeepDiveSignal] = useState<{ tab: DeepDiveTab; seq: number } | null>(
+    null
+  );
   const fallbackTimerRef = useRef<number | null>(null);
+  const deepDiveRef = useRef<HTMLDivElement | null>(null);
+  const reflectionRef = useRef<HTMLDivElement | null>(null);
 
   const ageMeta = AGE_GROUPS[child.ageGroup];
   const safeSceneIndex = Math.min(sceneIndex, Math.max(0, story.scenes.length - 1));
@@ -117,6 +124,7 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
     setSelectedQuizIndex(null);
     setQuizFeedback(null);
     setCompletionReward(null);
+    setDeepDiveSignal(null);
     setActiveDiscoveryId(story.discoveries[0]?.id ?? null);
     stopNarration();
   }, [story.id, story.discoveries]);
@@ -216,6 +224,19 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
     } else {
       setIsNarrating(true);
     }
+  };
+
+  const handleJumpToDeepDive = (tab: DeepDiveTab = 'rabbit-trail') => {
+    setDeepDiveSignal({ tab, seq: Date.now() });
+    if (typeof window !== 'undefined') {
+      window.requestAnimationFrame(() => {
+        deepDiveRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  };
+
+  const handleJumpToReflection = () => {
+    reflectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleNextScene = () => {
@@ -344,6 +365,29 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
               >
                 Auto-Advance Scenes: {autoAdvanceScenes ? 'On' : 'Off'}
               </button>
+
+              {deepStudy && isDeepTier && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleJumpToDeepDive('rabbit-trail')}
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-blue-300 bg-white text-blue-900 text-xs font-semibold hover:bg-blue-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
+                    <span>Let&apos;s Go Deeper</span>
+                  </button>
+                  {child.ageGroup.startsWith('adult-') && (
+                    <button
+                      type="button"
+                      onClick={handleJumpToReflection}
+                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[#DCD4C6] bg-white text-stone-800 text-xs font-semibold hover:bg-stone-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
+                      <span>{deepStudy.openEndedPrompt.headingQuestion}</span>
+                    </button>
+                  )}
+                </>
+              )}
             </div>
 
             <div className="flex items-center gap-2 text-xs font-medium text-stone-600">
@@ -531,6 +575,14 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
                     ))}
                   </div>
                 )}
+
+                {isDeepTier && (
+                  <ExternalStudyResources
+                    reference={story.bookReference}
+                    translation={translation}
+                    variant="compact"
+                  />
+                )}
               </div>
 
               {/* Navigation Buttons */}
@@ -561,25 +613,31 @@ export const StoryReaderModal: React.FC<StoryReaderModalProps> = ({
 
             {deepStudy && isDeepTier && (
               <div className="lg:col-span-12 space-y-6">
-                <DeepDivePanel
-                  context={deepStudy}
-                  originTitle={story.title}
-                  bookReference={story.bookReference}
-                  studyLevelLabel={`${ageMeta.label} (${ageMeta.ageRange})`}
-                  defaultOpen={child.ageGroup.startsWith('adult-')}
-                />
-                {child.ageGroup.startsWith('adult-') && (
-                  <AdultReflectionStudio
-                    contextKey={`story:${story.id}`}
-                    contextTitle={story.title}
+                <div ref={deepDiveRef} className="scroll-mt-4">
+                  <DeepDivePanel
+                    context={deepStudy}
+                    originTitle={story.title}
                     bookReference={story.bookReference}
-                    learnerName={child.name}
                     studyLevelLabel={`${ageMeta.label} (${ageMeta.ageRange})`}
-                    prompt={deepStudy.openEndedPrompt}
-                    scholarlySources={deepStudy.scholarlySources}
-                    savedTurns={child.reflectionThreads?.[`story:${story.id}`]}
-                    onSaveTurns={onSaveReflectionTurns}
+                    translation={translation}
+                    defaultOpen={child.ageGroup.startsWith('adult-')}
+                    openSignal={deepDiveSignal}
                   />
+                </div>
+                {child.ageGroup.startsWith('adult-') && (
+                  <div ref={reflectionRef} className="scroll-mt-4">
+                    <AdultReflectionStudio
+                      contextKey={`story:${story.id}`}
+                      contextTitle={story.title}
+                      bookReference={story.bookReference}
+                      learnerName={child.name}
+                      studyLevelLabel={`${ageMeta.label} (${ageMeta.ageRange})`}
+                      prompt={deepStudy.openEndedPrompt}
+                      scholarlySources={deepStudy.scholarlySources}
+                      savedTurns={child.reflectionThreads?.[`story:${story.id}`]}
+                      onSaveTurns={onSaveReflectionTurns}
+                    />
+                  </div>
                 )}
               </div>
             )}

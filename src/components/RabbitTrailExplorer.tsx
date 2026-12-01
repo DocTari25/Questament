@@ -4,17 +4,20 @@ import {
   ArrowRight,
   BookOpen,
   Compass,
+  ExternalLink,
   Loader2,
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
-import { RabbitTrailStop, ScholarlySource } from '../types/quest';
+import { RabbitTrailStop, ScholarlySource, TranslationCode } from '../types/quest';
+import { buildStudyPlatformLinks } from '../utils/studyResources';
 
 interface RabbitTrailExplorerProps {
   contextKey: string;
   originTitle: string;
   bookReference: string;
   studyLevelLabel: string;
+  translation?: TranslationCode;
   scholarlySources: ScholarlySource[];
   starterBranches: string[];
 }
@@ -24,6 +27,7 @@ export const RabbitTrailExplorer: React.FC<RabbitTrailExplorerProps> = ({
   originTitle,
   bookReference,
   studyLevelLabel,
+  translation = 'ESV',
   scholarlySources,
   starterBranches,
 }) => {
@@ -55,7 +59,7 @@ export const RabbitTrailExplorer: React.FC<RabbitTrailExplorerProps> = ({
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       setErrorMessage(
-        'You appear to be offline. Reconnect to follow a new branch on this rabbit trail.'
+        'You appear to be offline. Reconnect to explore the next question on this passage.'
       );
       return;
     }
@@ -103,7 +107,7 @@ export const RabbitTrailExplorer: React.FC<RabbitTrailExplorerProps> = ({
         paragraphs: data.paragraphs,
         scriptureLinks: data.scriptureLinks ?? [],
         invitationQuestion:
-          data.invitationQuestion || 'Where would you like to go next on this trail?',
+          data.invitationQuestion || 'What would you like to explore next?',
         nextBranches: data.nextBranches ?? [],
       };
 
@@ -139,14 +143,14 @@ export const RabbitTrailExplorer: React.FC<RabbitTrailExplorerProps> = ({
         <div className="space-y-1">
           <p className="text-xs font-semibold text-blue-800 inline-flex items-center gap-1.5">
             <Compass className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Let&apos;s Go Deeper · Interactive Rabbit Trail</span>
+            <span>Would You Like to Go Deeper?</span>
           </p>
           <h5 className="font-display text-lg sm:text-xl font-bold text-stone-900">
-            Follow Connected Ideas, History &amp; Scripture Threads
+            Explore the Scripture Text &amp; Connected Threads
           </h5>
           <p className="text-xs sm:text-sm text-stone-600">
-            Pick a question below—or type your own curiosity—to wander deeper into historical
-            context, word studies, and related biblical themes.
+            Choose a question about this passage below—or ask your own—to strengthen your grasp of
+            the text, cross-references, and historical backdrop.
           </p>
         </div>
 
@@ -157,14 +161,14 @@ export const RabbitTrailExplorer: React.FC<RabbitTrailExplorerProps> = ({
             className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[#DCD4C6] bg-[#FAF7F0] text-xs font-semibold text-stone-700 hover:bg-[#EFEAE0] inline-flex items-center gap-1.5 shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Start Trail Over</span>
+            <span>Start Over</span>
           </button>
         )}
       </div>
 
-      {/* Breadcrumb Trail History */}
+      {/* Breadcrumb History */}
       {trailStops.length > 0 && (
-        <nav aria-label="Rabbit trail path" className="flex flex-wrap items-center gap-1.5">
+        <nav aria-label="Deeper study path" className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setActiveStopIndex(-1)}
@@ -204,7 +208,7 @@ export const RabbitTrailExplorer: React.FC<RabbitTrailExplorerProps> = ({
         <article className="rounded-2xl border border-[#E6DFD3] bg-[#FAF7F0] p-5 space-y-4">
           <div className="space-y-1">
             <p className="text-xs font-mono font-semibold text-blue-800">
-              Stop {activeStopIndex + 1} · Exploring “{currentStop.chosenPrompt}”
+              Deeper Study {activeStopIndex + 1} · Exploring “{currentStop.chosenPrompt}”
             </p>
             <h6 className="font-display text-xl font-bold text-stone-900">{currentStop.title}</h6>
           </div>
@@ -221,14 +225,22 @@ export const RabbitTrailExplorer: React.FC<RabbitTrailExplorerProps> = ({
                 <BookOpen className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
                 <span>Scripture Links:</span>
               </span>
-              {currentStop.scriptureLinks.map((ref) => (
-                <span
-                  key={ref}
-                  className="px-2.5 py-1 rounded-lg bg-white border border-[#DCD4C6] text-xs font-semibold text-stone-800"
-                >
-                  {ref}
-                </span>
-              ))}
+              {currentStop.scriptureLinks.map((ref) => {
+                const url = buildStudyPlatformLinks(ref, translation)[0]?.url;
+                return (
+                  <a
+                    key={ref}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Read ${ref} on Bible Gateway`}
+                    className="px-2.5 py-1 rounded-lg bg-white border border-[#DCD4C6] hover:border-blue-400 hover:text-blue-900 text-xs font-semibold text-stone-800 inline-flex items-center gap-1 transition-colors"
+                  >
+                    <span>{ref}</span>
+                    <ExternalLink className="w-3 h-3 text-blue-700" aria-hidden="true" />
+                  </a>
+                );
+              })}
             </div>
           )}
         </article>
@@ -241,7 +253,7 @@ export const RabbitTrailExplorer: React.FC<RabbitTrailExplorerProps> = ({
           className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 flex items-center gap-2.5 text-sm font-medium text-blue-950"
         >
           <Loader2 className="w-4 h-4 animate-spin text-blue-700 shrink-0" aria-hidden="true" />
-          <span>Following this rabbit trail into Scripture and historical scholarship...</span>
+          <span>Exploring this passage in Scripture and scholarship...</span>
         </div>
       )}
 
@@ -256,14 +268,14 @@ export const RabbitTrailExplorer: React.FC<RabbitTrailExplorerProps> = ({
         </div>
       )}
 
-      {/* Branch Options: "Would you like to explore..." / "Would you like to learn more about..." */}
+      {/* Deeper-Study Options: "Would you like to explore..." / "Would you like to learn more about..." */}
       <div className="space-y-3">
         <p className="text-xs sm:text-sm font-semibold text-stone-800 inline-flex items-center gap-1.5">
           <Sparkles className="w-4 h-4 text-blue-700 shrink-0" aria-hidden="true" />
           <span>
             {currentStop
               ? currentStop.invitationQuestion
-              : 'Where would you like to go deeper from here?'}
+              : 'Would you like to go deeper? What would you like to explore next?'}
           </span>
         </p>
 
@@ -282,17 +294,17 @@ export const RabbitTrailExplorer: React.FC<RabbitTrailExplorerProps> = ({
           ))}
         </div>
 
-        {/* Custom Rabbit Trail Input */}
+        {/* Custom Deeper-Study Question Input */}
         <form onSubmit={handleCustomSubmit} className="pt-1 flex flex-col sm:flex-row gap-2.5">
           <label htmlFor={`rabbit-trail-input-${contextKey}`} className="sr-only">
-            Follow your own question on this rabbit trail
+            Ask your own question to go deeper in this passage
           </label>
           <input
             id={`rabbit-trail-input-${contextKey}`}
             type="text"
             value={customDirection}
             onChange={(e) => setCustomDirection(e.target.value)}
-            placeholder="Or follow your own rabbit trail (e.g., How did ancient covenants seal oaths?)"
+            placeholder="Or ask your own question about this passage (e.g., Why does this verse repeat that phrase?)"
             className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D6CEC0] bg-white text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
           />
           <button

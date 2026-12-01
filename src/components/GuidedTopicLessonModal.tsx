@@ -9,6 +9,7 @@ import {
   GraduationCap,
   History,
   Languages,
+  MessageSquare,
   Music,
   Pause,
   Play,
@@ -29,6 +30,7 @@ import {
 } from '../types/quest';
 import { soundEngine } from '../utils/soundEngine';
 import { AdultReflectionStudio } from './AdultReflectionStudio';
+import { ExternalStudyResources } from './ExternalStudyResources';
 import { RabbitTrailExplorer } from './RabbitTrailExplorer';
 import { StudyDiagramVisual } from './StudyDiagramVisual';
 
@@ -80,6 +82,8 @@ export const GuidedTopicLessonModal: React.FC<GuidedTopicLessonModalProps> = ({
 
   const [isNarrating, setIsNarrating] = useState(false);
   const fallbackTimerRef = useRef<number | null>(null);
+  const deeperRef = useRef<HTMLDivElement | null>(null);
+  const reflectionRef = useRef<HTMLDivElement | null>(null);
 
   const ageMeta = AGE_GROUPS[child.ageGroup];
   const studyKey = resolveDeepStudyKey(child.ageGroup);
@@ -301,7 +305,36 @@ export const GuidedTopicLessonModal: React.FC<GuidedTopicLessonModalProps> = ({
             </div>
 
             {viewMode === 'stages' && (
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                {isDeepStudyTier(child.ageGroup) && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        deeperRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                      }
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl border border-blue-300 bg-white text-blue-900 text-xs font-semibold hover:bg-blue-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
+                      <span>Let&apos;s Go Deeper</span>
+                    </button>
+                    {child.ageGroup.startsWith('adult-') && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          reflectionRef.current?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start',
+                          })
+                        }
+                        className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[#DCD4C6] bg-white text-stone-800 text-xs font-semibold hover:bg-stone-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
+                        <span>{topic.openEndedPrompt.headingQuestion}</span>
+                      </button>
+                    )}
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() => (isNarrating ? stopNarration() : setIsNarrating(true))}
@@ -359,7 +392,7 @@ export const GuidedTopicLessonModal: React.FC<GuidedTopicLessonModalProps> = ({
                     ))}
                   </div>
 
-                  <div className="rounded-xl border border-[#DFD7C8] bg-[#FAF7F0] p-4 space-y-1">
+                  <div className="rounded-xl border border-[#DFD7C8] bg-[#FAF7F0] p-4 space-y-2">
                     <p className="text-xs font-semibold text-blue-900 inline-flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>For More Information · Dive Deeper</span>
@@ -367,6 +400,18 @@ export const GuidedTopicLessonModal: React.FC<GuidedTopicLessonModalProps> = ({
                     <p className="text-sm text-stone-700 leading-relaxed">
                       {currentStage.diveDeeperNote}
                     </p>
+                    {isDeepStudyTier(child.ageGroup) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          deeperRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                        }
+                        className="text-xs font-semibold text-blue-700 hover:text-blue-800 inline-flex items-center gap-1 pt-0.5"
+                      >
+                        <span>Would you like to go deeper? Explore what comes next</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                 </article>
 
@@ -440,6 +485,14 @@ export const GuidedTopicLessonModal: React.FC<GuidedTopicLessonModalProps> = ({
                         </div>
                       ))}
                     </div>
+                  )}
+
+                  {isDeepStudyTier(child.ageGroup) && (
+                    <ExternalStudyResources
+                      reference={topic.anchorVerseRef}
+                      translation={translation}
+                      variant="compact"
+                    />
                   )}
                 </div>
 
@@ -532,28 +585,39 @@ export const GuidedTopicLessonModal: React.FC<GuidedTopicLessonModalProps> = ({
             </div>
 
             {isDeepStudyTier(child.ageGroup) && (
-              <RabbitTrailExplorer
-                contextKey={`topic:${topic.id}`}
-                originTitle={topic.title}
-                bookReference={topic.anchorVerseRef}
-                studyLevelLabel={`${ageMeta.label} (${ageMeta.ageRange})`}
-                scholarlySources={topic.scholarlySources}
-                starterBranches={topic.rabbitTrailStarters}
-              />
+              <div ref={deeperRef} className="scroll-mt-4 space-y-5">
+                <RabbitTrailExplorer
+                  contextKey={`topic:${topic.id}`}
+                  originTitle={topic.title}
+                  bookReference={topic.anchorVerseRef}
+                  studyLevelLabel={`${ageMeta.label} (${ageMeta.ageRange})`}
+                  translation={translation}
+                  scholarlySources={topic.scholarlySources}
+                  starterBranches={topic.rabbitTrailStarters}
+                />
+                <ExternalStudyResources
+                  reference={topic.anchorVerseRef}
+                  translation={translation}
+                  variant="full"
+                  heading="Deepen Your Word Study & Commentary Research"
+                />
+              </div>
             )}
 
             {child.ageGroup.startsWith('adult-') && (
-              <AdultReflectionStudio
-                contextKey={`topic:${topic.id}`}
-                contextTitle={topic.title}
-                bookReference={topic.anchorVerseRef}
-                learnerName={child.name}
-                studyLevelLabel={`${ageMeta.label} (${ageMeta.ageRange})`}
-                prompt={topic.openEndedPrompt}
-                scholarlySources={topic.scholarlySources}
-                savedTurns={child.reflectionThreads?.[`topic:${topic.id}`]}
-                onSaveTurns={onSaveReflectionTurns}
-              />
+              <div ref={reflectionRef} className="scroll-mt-4">
+                <AdultReflectionStudio
+                  contextKey={`topic:${topic.id}`}
+                  contextTitle={topic.title}
+                  bookReference={topic.anchorVerseRef}
+                  learnerName={child.name}
+                  studyLevelLabel={`${ageMeta.label} (${ageMeta.ageRange})`}
+                  prompt={topic.openEndedPrompt}
+                  scholarlySources={topic.scholarlySources}
+                  savedTurns={child.reflectionThreads?.[`topic:${topic.id}`]}
+                  onSaveTurns={onSaveReflectionTurns}
+                />
+              </div>
             )}
           </div>
         )}

@@ -286,11 +286,12 @@ async function startServer() {
 
     const prompt = [
       `The adult learner (${studyLevel}) is studying "${originTitle || 'Scripture'}" (${bookReference || 'Biblical Text'}).`,
-      trailTitles.length > 0 ? `Rabbit trail path so far: ${trailTitles.join(' -> ')}.` : '',
+      trailTitles.length > 0 ? `Steps explored so far: ${trailTitles.join(' -> ')}.` : '',
       scholarlySummary ? `Key scholarly context: ${scholarlySummary}` : '',
       `They chose to go deeper on: "${chosenDirection}".`,
-      'Write a rich, peer-reviewed-scholarship-grounded rabbit trail stop (2 concise paragraphs of clear, engaging prose—no markdown formatting—drawing on historical context, ancient Near Eastern or Second Temple background, manuscript evidence, or Hebrew/Greek word studies).',
-      'Include 2-3 specific biblical cross-references, a short inviting transition question, and 3 concrete follow-up options phrased as natural questions starting with "Would you like to explore..." or "Would you like to learn more about..." so they can keep following the trail.',
+      'Write a rich, peer-reviewed-scholarship-grounded deeper-study explanation (2 concise paragraphs of clear, engaging prose—no markdown formatting—prioritizing close reading of the biblical text itself, Hebrew/Greek word study, cross-references in Scripture, and historical context).',
+      'Include 2-3 specific biblical cross-references, set invitationQuestion naturally to "Would you like to go deeper?" or "What would you like to explore next?" (never use phrases like "rabbit hole" or "rabbit trail"), and provide exactly 3 nextBranches starting with "Would you like to explore..." or "Would you like to learn more about...".',
+      `CRITICAL RULE FOR BIBLICAL LITERACY: At least 2 of the 3 nextBranches MUST directly examine and foster deeper reflection on the actual Bible text introduced (${bookReference || originTitle})—its verses, wording, characters, structure, or theology. At most 1 of the 3 options may address extra-biblical historical, archaeological, or cultural background.`,
     ]
       .filter(Boolean)
       .join('\n');
@@ -374,13 +375,13 @@ async function startServer() {
       const invitationQuestion =
         typeof parsed.invitationQuestion === 'string' && parsed.invitationQuestion.trim()
           ? parsed.invitationQuestion.trim()
-          : 'Where would you like this rabbit trail to go next?';
+          : 'Would you like to go deeper? What would you like to explore next?';
       const nextBranches = Array.isArray(parsed.nextBranches)
         ? parsed.nextBranches.filter((b): b is string => typeof b === 'string' && b.trim().length > 0).slice(0, 3)
         : [];
 
       if (paragraphs.length === 0) {
-        res.status(502).json({ error: 'Could not load this rabbit-trail step. Please try again.' });
+        res.status(502).json({ error: 'Could not load this deeper study step. Please try again.' });
         return;
       }
 

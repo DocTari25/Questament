@@ -50,8 +50,7 @@ export const StoriesLibraryView: React.FC<StoriesLibraryViewProps> = ({
           </h1>
           <p className="text-base text-stone-600 max-w-2xl">
             Choose any book or passage out of sequence from the dropdown below. Read or listen
-            together, explore historical setting, maps, and follow deeper rabbit trails across 5
-            translations.
+            together, explore historical setting, maps, and go deeper across 5 translations.
           </p>
         </div>
 
@@ -224,7 +223,7 @@ export const StoriesLibraryView: React.FC<StoriesLibraryViewProps> = ({
                 <BookOpen className="w-4 h-4" aria-hidden="true" />
                 {selectedStory.estimatedMinutes} min ·{' '}
                 {isDeepTier
-                  ? 'In-Depth Study, Maps & Rabbit Trail'
+                  ? 'In-Depth Study, Maps & Deeper Exploration'
                   : `${selectedStory.discoveries.length} discoveries`}
               </span>
               <button

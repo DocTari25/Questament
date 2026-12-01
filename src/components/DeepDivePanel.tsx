@@ -1,48 +1,67 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   BookMarked,
   ChevronDown,
   ChevronUp,
   Compass,
+  ExternalLink,
   GraduationCap,
   History,
   Languages,
   Sparkles,
 } from 'lucide-react';
-import { DeepDiveContext } from '../types/quest';
+import { DeepDiveContext, TranslationCode } from '../types/quest';
+import { buildStudyPlatformLinks } from '../utils/studyResources';
+import { ExternalStudyResources } from './ExternalStudyResources';
 import { RabbitTrailExplorer } from './RabbitTrailExplorer';
 import { StudyDiagramVisual } from './StudyDiagramVisual';
+
+export type DeepDiveTab =
+  | 'rabbit-trail'
+  | 'times'
+  | 'authorship'
+  | 'maps'
+  | 'terms'
+  | 'scholarship';
 
 interface DeepDivePanelProps {
   context: DeepDiveContext;
   originTitle: string;
   bookReference: string;
   studyLevelLabel: string;
+  translation?: TranslationCode;
   defaultOpen?: boolean;
+  openSignal?: { tab: DeepDiveTab; seq: number } | null;
 }
-
-type DeepDiveTab =
-  | 'times'
-  | 'authorship'
-  | 'maps'
-  | 'terms'
-  | 'scholarship'
-  | 'rabbit-trail';
 
 export const DeepDivePanel: React.FC<DeepDivePanelProps> = ({
   context,
   originTitle,
   bookReference,
   studyLevelLabel,
+  translation = 'ESV',
   defaultOpen = false,
+  openSignal = null,
 }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
-  const [activeTab, setActiveTab] = useState<DeepDiveTab>('times');
+  const [activeTab, setActiveTab] = useState<DeepDiveTab>(defaultOpen ? 'rabbit-trail' : 'times');
+
+  useEffect(() => {
+    setIsOpen(defaultOpen);
+    setActiveTab(defaultOpen ? 'rabbit-trail' : 'times');
+  }, [context.storyId, defaultOpen]);
+
+  useEffect(() => {
+    if (openSignal) {
+      setIsOpen(true);
+      setActiveTab(openSignal.tab);
+    }
+  }, [openSignal]);
 
   return (
     <section
-      aria-label="Dive deeper and go further in biblical context"
+      aria-label="Dive deeper and go further in biblical study"
       className="rounded-2xl border border-[#DCD4C6] bg-white overflow-hidden"
     >
       <button
@@ -56,7 +75,7 @@ export const DeepDivePanel: React.FC<DeepDivePanelProps> = ({
             Dive Deeper · Let&apos;s Go Deeper
           </p>
           <h4 className="font-display text-lg font-bold text-stone-900">
-            Times, Setting, Authorship, Maps, Scholarship &amp; Rabbit Trail
+            Explore the Passage, Context, Maps &amp; Scholarship
           </h4>
         </div>
         <span className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[#DCD4C6] bg-[#FAF7F0] text-xs font-semibold text-stone-800 inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
@@ -79,12 +98,12 @@ export const DeepDivePanel: React.FC<DeepDivePanelProps> = ({
           >
             {(
               [
+                { id: 'rabbit-trail', label: "Let's Go Deeper", icon: Sparkles },
                 { id: 'times', label: 'Times & Setting', icon: History },
                 { id: 'authorship', label: 'Authorship & Genre', icon: BookMarked },
                 { id: 'maps', label: 'Maps & Diagrams', icon: Compass },
                 { id: 'terms', label: 'Languages & Links', icon: Languages },
                 { id: 'scholarship', label: 'Scholarship', icon: GraduationCap },
-                { id: 'rabbit-trail', label: "Let's Go Deeper", icon: Sparkles },
               ] as const
             ).map((tab) => {
               const active = activeTab === tab.id;
@@ -136,7 +155,7 @@ export const DeepDivePanel: React.FC<DeepDivePanelProps> = ({
                   className="text-xs sm:text-sm font-semibold text-blue-700 hover:text-blue-800 inline-flex items-center gap-1.5"
                 >
                   <Sparkles className="w-4 h-4" aria-hidden="true" />
-                  <span>Want to follow a rabbit trail from here? Let&apos;s Go Deeper</span>
+                  <span>Would you like to go deeper? Explore what comes next</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
@@ -190,45 +209,65 @@ export const DeepDivePanel: React.FC<DeepDivePanelProps> = ({
           )}
 
           {activeTab === 'terms' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-[#E6DFD3] bg-white p-5 space-y-3">
-                <h5 className="font-display text-lg font-bold text-stone-900">
-                  Original Language Key Terms
-                </h5>
-                <div className="space-y-3">
-                  {context.keyTerms.map((kt) => (
-                    <div
-                      key={kt.transliteration}
-                      className="pb-3 border-b border-[#F2ECE1] last:border-b-0 last:pb-0 space-y-1"
-                    >
-                      <div className="flex flex-wrap items-baseline gap-2">
-                        <span className="text-base font-bold text-stone-900">{kt.term}</span>
-                        <span className="text-xs font-mono font-semibold text-blue-800">
-                          {kt.transliteration} ({kt.language})
-                        </span>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-2xl border border-[#E6DFD3] bg-white p-5 space-y-3">
+                  <h5 className="font-display text-lg font-bold text-stone-900">
+                    Original Language Key Terms
+                  </h5>
+                  <div className="space-y-3">
+                    {context.keyTerms.map((kt) => (
+                      <div
+                        key={kt.transliteration}
+                        className="pb-3 border-b border-[#F2ECE1] last:border-b-0 last:pb-0 space-y-1"
+                      >
+                        <div className="flex flex-wrap items-baseline gap-2">
+                          <span className="text-base font-bold text-stone-900">{kt.term}</span>
+                          <span className="text-xs font-mono font-semibold text-blue-800">
+                            {kt.transliteration} ({kt.language})
+                          </span>
+                        </div>
+                        <p className="text-sm text-stone-700 leading-relaxed">{kt.meaning}</p>
                       </div>
-                      <p className="text-sm text-stone-700 leading-relaxed">{kt.meaning}</p>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#E6DFD3] bg-white p-5 space-y-3">
+                  <h5 className="font-display text-lg font-bold text-stone-900">
+                    Scripture Cross-References
+                  </h5>
+                  <div className="space-y-3">
+                    {context.crossReferences.map((cr) => {
+                      const bgLink = buildStudyPlatformLinks(cr.reference, translation)[0]?.url;
+                      return (
+                        <div
+                          key={cr.reference}
+                          className="pb-3 border-b border-[#F2ECE1] last:border-b-0 last:pb-0 space-y-1"
+                        >
+                          <a
+                            href={bgLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm font-bold text-blue-900 hover:text-blue-700 hover:underline inline-flex items-center gap-1"
+                          >
+                            <span>{cr.reference}</span>
+                            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                          </a>
+                          <p className="text-sm text-stone-700 leading-relaxed">{cr.connection}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#E6DFD3] bg-white p-5 space-y-3">
-                <h5 className="font-display text-lg font-bold text-stone-900">
-                  Scripture Cross-References
-                </h5>
-                <div className="space-y-3">
-                  {context.crossReferences.map((cr) => (
-                    <div
-                      key={cr.reference}
-                      className="pb-3 border-b border-[#F2ECE1] last:border-b-0 last:pb-0 space-y-1"
-                    >
-                      <p className="text-sm font-bold text-blue-900">{cr.reference}</p>
-                      <p className="text-sm text-stone-700 leading-relaxed">{cr.connection}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <ExternalStudyResources
+                reference={bookReference}
+                translation={translation}
+                variant="full"
+                heading="Deepen Your Word Study & Commentary Research"
+              />
             </div>
           )}
 
@@ -265,6 +304,7 @@ export const DeepDivePanel: React.FC<DeepDivePanelProps> = ({
               originTitle={originTitle}
               bookReference={bookReference}
               studyLevelLabel={studyLevelLabel}
+              translation={translation}
               scholarlySources={context.scholarlySources}
               starterBranches={context.rabbitTrailStarters}
             />

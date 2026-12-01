@@ -88,7 +88,7 @@ export const TopicExplorerSection: React.FC<TopicExplorerSectionProps> = ({
           </h1>
           <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
             Pick a topic from the dropdown or search by keyword, book, or question to walk through a
-            guided lesson with historical context, maps, key terms, and follow-up rabbit trails.
+            guided lesson with historical context, maps, key terms, and deeper passage exploration.
           </p>
         </div>
 

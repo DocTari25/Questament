@@ -180,9 +180,9 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
         'Genesis 1 democratizes royal dignity ("image of God") to every human being rather than one emperor, and ends with Sabbath rest rather than nonstop productivity. Where in daily life do you find it hardest to honor equal human worth—and how does seeing creation as God’s ordered sanctuary challenge your habits and convictions?',
     },
     rabbitTrailStarters: [
-      'Would you like to explore how Genesis 1 directly challenged Babylonian creation myths like Enuma Elish?',
-      'Would you like to learn more about what "Image of God" (tselem Elohim) meant to ancient Near Eastern kings and Israelites?',
-      'Would you like to explore how John 1:1–5 and Colossians 1 echo Genesis 1 to describe Jesus?',
+      'Would you like to explore how Genesis 1:1–2:3 pairs Days 1–3 with Days 4–6 and culminates in Day 7 Sabbath rest?',
+      'Would you like to learn more about what "image of God" (tselem Elohim) means in Genesis 1:26–28 and Psalm 8?',
+      'Would you like to explore how Genesis 1 contrasted with Babylonian creation myths like Enuma Elish?',
     ],
   },
   'noahs-ark': {
@@ -412,9 +412,9 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
         'David takes off Saul’s bronze armor because he had not tested it, stepping forward with conviction shaped in private obedience while the LORD looks on the heart (1 Sam 16:7). Where might you be leaning on borrowed status or external approval instead of quiet faithfulness, and what does true courage look like when odds feel stacked against you?',
     },
     rabbitTrailStarters: [
+      'Would you like to explore why David takes off Saul’s bronze armor and declares "the battle is the LORD’s" in 1 Samuel 17:38–47?',
+      'Would you like to learn more about how Psalm 23’s imagery of walking through dark valleys deepens David’s trust in 1 Samuel 16–17?',
       'Would you like to explore the strategic geography of the Valley of Elah in the Judean Shephelah?',
-      'Would you like to learn more about Dead Sea Scrolls (4QSam^a) and Septuagint manuscript nuances in 1 Samuel 17?',
-      'Would you like to explore how ancient Near Eastern "shepherd-king" imagery links David, Psalm 23, and Jesus?',
     ],
   },
   'daniel-lions': {
@@ -772,9 +772,9 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
         'Even after the waves went completely glassy, Mark notes the disciples were "filled with great fear" and asked, "Who then is this?" How would you feel sitting in that soaked boat—and what happens inside your trust when God seems asleep during an ongoing storm in your own life?',
     },
     rabbitTrailStarters: [
-      'Would you like to explore the 1986 archaeological discovery of the 1st-century Sea of Galilee fishing boat?',
+      'Would you like to explore why the disciples "feared a great fear" and asked "Who then is this?" even after the storm stopped in Mark 4:40–41?',
       'Would you like to learn more about how Mark 4:35–41 echoes Psalm 107:23–30 and contrasts with Jonah 1?',
-      'Would you like to explore why the Sea of Galilee sits 700 feet below sea level and triggers sudden violent squalls?',
+      'Would you like to explore the 1986 archaeological discovery of the 1st-century Sea of Galilee fishing boat?',
     ],
   },
   'good-samaritan': {
@@ -894,9 +894,9 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
         'The priest and Levite likely had defensible religious or safety reasons not to stop on the Jericho Road, yet Jesus turns "Who is my neighbor?" into "Which one proved to be a neighbor?" What respectable excuses keep people from crossing the road today—and who feels hardest for you to serve concretely?',
     },
     rabbitTrailStarters: [
-      'Would you like to explore the historical hostility between Judea and Samaria going back to the Assyrian exile and Mount Gerizim?',
-      'Would you like to learn more about Torah ritual purity rules (Leviticus 21; Numbers 19) on the Jericho commute?',
-      'Would you like to explore why "two denarii" plus an open promise protected the injured traveler from debt slavery?',
+      'Would you like to explore how Jesus flips the lawyer’s question from "Who is my neighbor?" (Luke 10:29) to "Which proved to be a neighbor?" (10:36)?',
+      'Would you like to learn more about how Leviticus 19:18 and Hosea 6:6 illuminate the priest and Levite’s choices in Luke 10:31–32?',
+      'Would you like to explore the historical hostility between Judea and Samaria going back to Mount Gerizim?',
     ],
   },
   'saved-by-grace': {
@@ -1010,9 +1010,9 @@ export const STORY_DEEP_STUDIES: Record<string, DeepDiveContext> = {
         'Ephesians 2:8–9 eliminates self-boasting ("by grace... not a result of works"), while 2:10 calls believers God’s poiema "created for good works" and 2:14 tears down ethnic dividing walls. Which temptation pulls harder at you—trying to earn acceptance through performance, or keeping grace private rather than letting it reconcile real relationships?',
     },
     rabbitTrailStarters: [
+      'Would you like to explore how Ephesians 2:8–10 connects salvation by grace with being God’s workmanship (poiema) created for good works?',
+      'Would you like to learn more about how Ephesians 6:10–18 quotes Isaiah 59:17 and calls believers to "stand firm"?',
       'Would you like to explore the Jerusalem Temple balustrade inscription behind Paul’s "dividing wall of hostility" in Ephesians 2:14?',
-      'Would you like to learn more about how Ephesians 6’s armor quotes Isaiah 59:17 and Isaiah 11 rather than just copying Roman gear?',
-      'Would you like to explore why early manuscripts like P46 and Sinaiticus suggest Ephesians circulated across Asia Minor?',
     ],
   },
 };

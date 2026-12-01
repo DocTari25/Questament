@@ -17,6 +17,10 @@ import {
   saveReflectionThread,
   setPreferredStartStep,
 } from './questLogic';
+import {
+  buildStudyPlatformLinks,
+  parsePassageReference,
+} from './studyResources';
 import { ADULT_STORY_MEDIA, GUIDED_TOPICS, STORY_DEEP_STUDIES } from '../data/deepStudyData';
 import { AGE_GROUPS, BIBLE_STORIES, INITIAL_PERSISTED_STATE, MEMORY_VERSES } from '../data/scriptureData';
 import { ChildProfile, TranslationCode } from '../types/quest';
@@ -255,12 +259,16 @@ test('recordTopicCompletion awards stars, tracks topic completion, and advances 
   assert.equal(repeat.updatedProfile.completedTopicIds?.length, 1);
 });
 
-test('every BibleStory and GuidedTopic includes scholarly citations, tailored questions, and rabbit trails', () => {
+test('every BibleStory and GuidedTopic includes scholarly citations, tailored questions, and go-deeper options', () => {
   const validHeadings = new Set([
     'What do you Think?',
     'What do you Believe?',
     'How would you Feel?',
   ]);
+  const isNaturalStarter = (q: string) =>
+    (q.startsWith('Would you like to explore ') ||
+      q.startsWith('Would you like to learn more about ')) &&
+    !/rabbit/i.test(q);
 
   for (const story of BIBLE_STORIES) {
     const deep = STORY_DEEP_STUDIES[story.id];
@@ -274,7 +282,10 @@ test('every BibleStory and GuidedTopic includes scholarly citations, tailored qu
     assert.ok(validHeadings.has(deep.openEndedPrompt.headingQuestion));
     assert.ok(deep.openEndedPrompt.promptText.length > 20);
     assert.ok(deep.openEndedPrompt.scholarlyFocus.length > 5);
-    assert.ok(deep.rabbitTrailStarters.length >= 3, `Missing rabbitTrailStarters for ${story.id}`);
+    assert.ok(deep.rabbitTrailStarters.length >= 3, `Missing go-deeper options for ${story.id}`);
+    for (const q of deep.rabbitTrailStarters) {
+      assert.ok(isNaturalStarter(q), `Unexpected starter wording in ${story.id}: ${q}`);
+    }
   }
 
   for (const topic of GUIDED_TOPICS) {
@@ -282,7 +293,10 @@ test('every BibleStory and GuidedTopic includes scholarly citations, tailored qu
     assert.ok(validHeadings.has(topic.openEndedPrompt.headingQuestion));
     assert.ok(topic.openEndedPrompt.promptText.length > 20);
     assert.ok(topic.openEndedPrompt.scholarlyFocus.length > 5);
-    assert.ok(topic.rabbitTrailStarters.length >= 3, `Missing rabbitTrailStarters for ${topic.id}`);
+    assert.ok(topic.rabbitTrailStarters.length >= 3, `Missing go-deeper options for ${topic.id}`);
+    for (const q of topic.rabbitTrailStarters) {
+      assert.ok(isNaturalStarter(q), `Unexpected starter wording in ${topic.id}: ${q}`);
+    }
   }
 });
 
@@ -331,4 +345,73 @@ test('saveReflectionThread persists dialogue turns under contextKey without muta
 
   assert.equal(learner.reflectionThreads, undefined);
   assert.equal(updated.reflectionThreads?.['story:good-samaritan']?.length, 1);
+});
+
+test('parsePassageReference normalizes cross-chapter, single, and compound passages cleanly', () => {
+  const crossChapter = parsePassageReference('Genesis 1:1–2:3');
+  assert.equal(crossChapter.osisRef, 'Gen.1.1-Gen.2.3');
+  assert.equal(crossChapter.bibliaPath, 'genesis/1/1');
+  assert.equal(crossChapter.fullNormalized, 'Genesis 1:1-2:3');
+
+  const compound = parsePassageReference('1 Samuel 16–17 & Psalm 23');
+  assert.equal(compound.primaryPassage, '1 Samuel 16-17');
+  assert.equal(compound.fullNormalized, '1 Samuel 16-17; Psalm 23');
+  assert.equal(compound.osisRef, '1Sam.16-1Sam.17');
+  assert.equal(compound.bibliaPath, '1-samuel/16');
+
+  const splitChapters = parsePassageReference('Ephesians 2:1–22 & 6:10–20');
+  assert.equal(splitChapters.primaryPassage, 'Ephesians 2:1-22');
+  assert.equal(splitChapters.fullNormalized, 'Ephesians 2:1-22; Ephesians 6:10-20');
+  assert.equal(splitChapters.osisRef, 'Eph.2.1-22');
+  assert.equal(splitChapters.bibliaPath, 'ephesians/2/1-22');
+});
+
+test('buildStudyPlatformLinks generates all 5 trusted study platform URLs across every story, topic, cross-reference, and translation', () => {
+  const translations: TranslationCode[] = ['ESV', 'NIV', 'NRSVUe', 'NASB', 'MSG'];
+  const expectedDomains = [
+    'biblegateway.com',
+    'blueletterbible.org',
+    'stepbible.org',
+    'studylight.org',
+    'biblia.com',
+  ];
+
+  const allRefs = new Set<string>();
+  for (const story of BIBLE_STORIES) {
+    allRefs.add(story.bookReference);
+    allRefs.add(story.anchorVerseRef);
+    const deep = STORY_DEEP_STUDIES[story.id];
+    for (const cross of deep.crossReferences) {
+      allRefs.add(cross.reference);
+    }
+  }
+  for (const topic of GUIDED_TOPICS) {
+    allRefs.add(topic.anchorVerseRef);
+    for (const bookRef of topic.scriptureBooks) {
+      allRefs.add(bookRef);
+    }
+  }
+
+  for (const ref of allRefs) {
+    for (const translation of translations) {
+      const links = buildStudyPlatformLinks(ref, translation);
+      assert.equal(links.length, 5, `Expected 5 platform links for "${ref}" (${translation})`);
+      assert.deepEqual(
+        links.map((l) => l.domain),
+        expectedDomains
+      );
+
+      for (const link of links) {
+        assert.ok(link.url.startsWith('https://'), `Invalid protocol in ${link.url}`);
+        assert.ok(!link.url.includes('undefined'), `Undefined token in ${link.url}`);
+        assert.ok(!link.url.includes('NaN'), `NaN token in ${link.url}`);
+        assert.ok(!/[–—]/.test(link.url), `Unnormalized dash in ${link.url}`);
+        const parsedUrl = new URL(link.url);
+        assert.ok(
+          parsedUrl.hostname.endsWith(link.domain),
+          `Expected ${parsedUrl.hostname} to match ${link.domain}`
+        );
+      }
+    }
+  }
 });
